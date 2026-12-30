@@ -1878,8 +1878,107 @@
     const EMBEDDED_CONFIG = /*__EMBEDDED_CONFIG_START__*/null/*__EMBEDDED_CONFIG_END__*/;
 
     (function () {
-// ... existing code ... -->
-        return result;
+      'use strict';
+
+      // ============================================================
+      // 一、純 JS SHA-256（支援 UTF-8 與本機 file:// 離線環境）
+      // ============================================================
+      const SHA256_K = [
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+      ];
+
+      function sha256(input) {
+        let bytes;
+        const str = String(input);
+        if (typeof TextEncoder !== 'undefined') {
+          bytes = new TextEncoder().encode(str);
+        } else {
+          const encoded = unescape(encodeURIComponent(str));
+          bytes = new Uint8Array(encoded.length);
+          for (let i = 0; i < encoded.length; i++) {
+            bytes[i] = encoded.charCodeAt(i);
+          }
+        }
+
+        const bitLen = bytes.length * 8;
+        const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
+        const padded = new Uint8Array(paddedLen);
+        padded.set(bytes);
+        padded[bytes.length] = 0x80;
+
+        const view = new DataView(padded.buffer);
+        view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+        view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+
+        let h0 = 0x6a09e667;
+        let h1 = 0xbb67ae85;
+        let h2 = 0x3c6ef372;
+        let h3 = 0xa54ff53a;
+        let h4 = 0x510e527f;
+        let h5 = 0x9b05688c;
+        let h6 = 0x1f83d9ab;
+        let h7 = 0x5be0cd19;
+
+        const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+        const w = new Uint32Array(64);
+
+        for (let offset = 0; offset < paddedLen; offset += 64) {
+          for (let i = 0; i < 16; i++) {
+            w[i] = view.getUint32(offset + i * 4, false);
+          }
+          for (let i = 16; i < 64; i++) {
+            const s0 = rotr(7, w[i - 15]) ^ rotr(18, w[i - 15]) ^ (w[i - 15] >>> 3);
+            const s1 = rotr(17, w[i - 2]) ^ rotr(19, w[i - 2]) ^ (w[i - 2] >>> 10);
+            w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+          }
+
+          let a = h0;
+          let b = h1;
+          let c = h2;
+          let d = h3;
+          let e = h4;
+          let f = h5;
+          let g = h6;
+          let h = h7;
+
+          for (let i = 0; i < 64; i++) {
+            const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+            const ch = (e & f) ^ ((~e) & g);
+            const temp1 = (h + S1 + ch + SHA256_K[i] + w[i]) >>> 0;
+            const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const temp2 = (S0 + maj) >>> 0;
+
+            h = g;
+            g = f;
+            f = e;
+            e = (d + temp1) >>> 0;
+            d = c;
+            c = b;
+            b = a;
+            a = (temp1 + temp2) >>> 0;
+          }
+
+          h0 = (h0 + a) >>> 0;
+          h1 = (h1 + b) >>> 0;
+          h2 = (h2 + c) >>> 0;
+          h3 = (h3 + d) >>> 0;
+          h4 = (h4 + e) >>> 0;
+          h5 = (h5 + f) >>> 0;
+          h6 = (h6 + g) >>> 0;
+          h7 = (h7 + h) >>> 0;
+        }
+
+        return [h0, h1, h2, h3, h4, h5, h6, h7]
+          .map(v => v.toString(16).padStart(8, '0'))
+          .join('');
       }
 
       const DEFAULT_ADMIN_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
@@ -1887,12 +1986,863 @@
       const SS_SESSION_KEY = 'puppy_bath_session_v1';
 
       // ============================================================
-// ... existing code ... -->
+      // 二、4 個步驟設定（精確對應正確故事順序 1 → 2 → 3 → 4）
+      // ============================================================
+      const STEPS = [
+        {
+          id: 1,
+          label: '弄濕',
+          conjunction: '首先',
+          prompt: '<strong>首先</strong>，小朋友用咩幫小狗做咩？點解要<strong>整濕</strong>先？',
+          primarySrc: './Gemini_Generated_Image_9477c513a31fcd0c_2.jpeg',
+          secondarySrc: './Gemini_Generated_Image_9477c513a31fcd0c.jpeg',
+        },
+        {
+          id: 2,
+          label: '擦番梘起泡',
+          conjunction: '跟住',
+          prompt: '<strong>跟住</strong>，小朋友攞起咩？幫小狗擦出咩嚟？',
+          primarySrc: './Gemini_Generated_Image_9477c513a31fcd0c (3)_2.jpeg',
+          secondarySrc: './Gemini_Generated_Image_9477c513a31fcd0c (3).jpeg',
+        },
+        {
+          id: 3,
+          label: '沖水',
+          conjunction: '然後',
+          prompt: '<strong>然後</strong>，睇吓<strong>地下</strong>同個<strong>盆</strong>，佢而家做緊咩？',
+          primarySrc: './Gemini_Generated_Image_9477c513a31fcd0c (1)_2.jpeg',
+          secondarySrc: './Gemini_Generated_Image_9477c513a31fcd0c (1).jpeg',
+        },
+        {
+          id: 4,
+          label: '吹乾',
+          conjunction: '最後',
+          prompt: '<strong>最後</strong>，浴盆唔見咗啦！小朋友用咩幫小狗<strong>吹乾</strong>？小狗覺得點？',
+          primarySrc: './Gemini_Generated_Image_9477c513a31fcd0c (2)_2.jpeg',
+          secondarySrc: './Gemini_Generated_Image_9477c513a31fcd0c (2).jpeg',
+        },
+      ];
+
+      // ============================================================
+      // 三、備用粉彩繪本 SVG（每次生成唯一漸層 ID，零文字、死物無表情）
+      // ============================================================
       const STROKE = '#5A463B';
       let svgUid = 0;
 
       function svgBase(cardId, content) {
-// ... existing code ... -->
+        const uid = `${cardId}-${++svgUid}`;
+        return `<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="幫小狗沖涼步驟插畫">
+          <rect width="400" height="400" fill="#FFFFFF"/>
+          <defs>
+            <radialGradient id="gShadow-${uid}" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#F4EBDB" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="205" cy="318" rx="160" ry="42" fill="url(#gShadow-${uid})"/>
+          ${content}
+        </svg>`;
+      }
+
+      function svgTubBack() {
+        return `<ellipse cx="144" cy="252" rx="92" ry="20" fill="#86B6D8" stroke="${STROKE}" stroke-width="3"/>`;
+      }
+
+      function svgTubFront() {
+        return `<g stroke="${STROKE}" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M52 254 C54 296 66 320 86 328 C110 338 178 338 202 328 C222 320 234 296 236 254 Z" fill="#A9CEE8" stroke-width="3.2"/>
+          <path d="M46 250 C46 261 56 268 74 270 C108 274 180 274 214 270 C232 268 242 261 242 250 C242 244 235 240 227 238 L223 246 C228 247 232 249 232 251 C232 256 225 259 212 261 C180 264 108 264 76 261 C63 259 56 256 56 251 C56 249 60 247 65 246 L61 238 C53 240 46 244 46 250 Z" fill="#CBE6F7" stroke-width="3"/>
+        </g>`;
+      }
+
+      function svgPuppy(isDry) {
+        return `<g transform="${isDry ? 'translate(-8,12)' : ''}" stroke="${STROKE}" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M180 264 C194 260 202 248 198 238 C194 232 186 237 183 245 Z" fill="#E5C298" stroke-width="3"/>
+          <path d="M116 278 C113 248 122 232 146 232 C170 232 180 248 178 278 C176 292 164 298 146 298 C128 298 118 292 116 278 Z" fill="#E5C298" stroke-width="3.2"/>
+          ${isDry ? `<path d="M126 270 L124 298 C124 302 135 303 137 298 L138 270" fill="#E5C298" stroke-width="3"/><path d="M148 270 L148 298 C148 302 160 303 161 298 L159 270" fill="#E5C298" stroke-width="3"/>` : ''}
+          <path d="M114 198 C98 202 92 222 100 234 C106 242 117 236 119 224 Z" fill="#D5AB73" stroke-width="3"/>
+          <path d="M174 196 C188 200 194 220 186 232 C180 240 169 234 167 222 Z" fill="#D5AB73" stroke-width="3"/>
+          <path d="M114 212 C110 196 122 180 144 180 C166 180 178 196 176 212 C178 228 166 244 144 244 C122 244 110 228 114 212 Z" fill="#E5C298" stroke-width="3.2"/>
+          <ellipse cx="122" cy="221" rx="5.5" ry="3" fill="#F5CBBF" opacity="0.65" stroke="none"/>
+          <ellipse cx="166" cy="221" rx="5.5" ry="3" fill="#F5CBBF" opacity="0.65" stroke="none"/>
+          <path d="M124 212 Q130 204 136 212 M152 212 Q158 204 164 212" fill="none" stroke="${STROKE}" stroke-width="3"/>
+          <ellipse cx="144" cy="218" rx="5.5" ry="3.8" fill="#4F3A2B" stroke="none"/>
+          <path d="M135.5 225 Q140 230 144 225 Q148 230 152.5 225" fill="none" stroke="${STROKE}" stroke-width="2.6"/>
+        </g>`;
+      }
+
+      function svgBoyBase(armMode) {
+        let arm = '';
+        if (armMode === 'shower') {
+          arm = `<g stroke="${STROKE}" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M294 190 C280 208 258 214 236 200" fill="none" stroke="${STROKE}" stroke-width="23"/>
+            <path d="M294 190 C280 208 258 214 236 200" fill="none" stroke="#FCE0C8" stroke-width="17"/>
+            <path d="M276 182 L296 198 L287 210 L268 194 Z" fill="#F7E396" stroke-width="2.8"/>
+            <path d="M216 218 C222 232 228 242 232 252" fill="none" stroke="${STROKE}" stroke-width="12"/>
+            <path d="M216 218 C222 232 228 242 232 252" fill="none" stroke="#F4EFE1" stroke-width="7"/>
+            <g transform="translate(204,186) rotate(-32)">
+              <rect x="0" y="6" width="12" height="34" rx="5" fill="#F4EFE1" stroke-width="2.8"/>
+              <path d="M-9 2 C-9 -8 18 -8 18 2 L14 10 L-4 10 Z" fill="#F4EFE1" stroke-width="2.8"/>
+            </g>
+          </g>`;
+        } else if (armMode === 'sponge') {
+          arm = `<g stroke="${STROKE}" stroke-linecap="round" stroke-linejoin="round">
+            <g transform="translate(182,232) rotate(-18)">
+              <rect x="-24" y="-12" width="48" height="24" rx="8" fill="#F7E396" stroke-width="2.8"/>
+              <circle cx="-10" cy="-4" r="2" fill="#D5B252" stroke="none"/>
+              <circle cx="8" cy="-3" r="2.2" fill="#D5B252" stroke="none"/>
+              <circle cx="0" cy="4" r="1.8" fill="#D5B252" stroke="none"/>
+            </g>
+            <path d="M294 192 C276 218 242 232 204 236" fill="none" stroke="${STROKE}" stroke-width="23"/>
+            <path d="M294 192 C276 218 242 232 204 236" fill="none" stroke="#FCE0C8" stroke-width="17"/>
+            <path d="M276 183 L299 199 L287 212 L267 197 Z" fill="#F7E396" stroke-width="2.8"/>
+          </g>`;
+        } else {
+          arm = `<g stroke="${STROKE}" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M294 190 C280 208 258 214 236 202" fill="none" stroke="${STROKE}" stroke-width="23"/>
+            <path d="M294 190 C280 208 258 214 236 202" fill="none" stroke="#FCE0C8" stroke-width="17"/>
+            <path d="M276 182 L296 198 L287 210 L268 194 Z" fill="#F7E396" stroke-width="2.8"/>
+            <g transform="translate(208,180) rotate(-22)">
+              <rect x="6" y="10" width="13" height="30" rx="6" fill="#FBE3E5" stroke-width="2.8"/>
+              <path d="M-24 -8 C-16 -16 14 -16 24 -6 C28 -1 28 7 24 12 C14 19 -14 17 -24 12 Z" fill="#FBE3E5" stroke-width="3"/>
+              <ellipse cx="-24" cy="2" rx="6" ry="11" fill="#F5CBBF" stroke-width="2.8"/>
+            </g>
+          </g>`;
+        }
+        return `<g stroke="${STROKE}" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M258 266 C246 286 244 310 264 318 C286 326 328 320 338 298 Z" fill="#6E8BA3" stroke-width="3"/>
+          <path d="M266 168 L314 168 C326 176 332 200 334 252 L254 256 C254 218 258 182 266 168 Z" fill="#F7E396" stroke-width="3.2"/>
+          <path d="M268 176 L310 176 L326 276 C306 286 274 286 254 278 Z" fill="#B8DEC9" stroke-width="3"/>
+          <path d="M244 124 C244 92 264 78 292 78 C318 78 328 96 326 126 C324 152 308 166 284 166 C258 166 244 150 244 124 Z" fill="#FCE0C8" stroke-width="3.2"/>
+          <ellipse cx="257" cy="138" rx="6.5" ry="3.8" fill="#F5CBBF" opacity="0.7" stroke="none"/>
+          <ellipse cx="299" cy="138" rx="6.5" ry="3.8" fill="#F5CBBF" opacity="0.7" stroke="none"/>
+          <ellipse cx="262" cy="124" rx="3.4" ry="5" fill="#47362A" stroke="none"/>
+          <ellipse cx="292" cy="124" rx="3.4" ry="5" fill="#47362A" stroke="none"/>
+          <path d="M269 146 Q278 153 288 145" fill="none" stroke="${STROKE}" stroke-width="2.5"/>
+          <path d="M242 122 C236 106 240 82 258 70 C272 60 296 58 314 68 C332 78 338 100 334 124 L326 126 C326 112 316 96 306 98 C298 104 292 104 288 94 C282 102 274 103 268 95 C262 104 252 106 247 98 Z" fill="#5A4A3F" stroke-width="3"/>
+          ${arm}
+        </g>`;
+      }
+
+      function svgBottle() {
+        return `<g transform="translate(248,286)" stroke="${STROKE}" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M-14 -36 H10 V-31 H-14 Z" fill="#F4EFE1" stroke-width="2.5"/>
+          <rect x="-5" y="-31" width="10" height="11" fill="#F4EFE1" stroke-width="2.5"/>
+          <rect x="-18" y="-20" width="36" height="58" rx="13" fill="#F4EFE1" stroke-width="2.8"/>
+        </g>`;
+      }
+
+      function getFallbackSvg(index) {
+        if (index === 0) {
+          return svgBase('s1', `${svgTubBack()}${svgPuppy(false)}${svgTubFront()}${svgBoyBase('shower')}
+            <g stroke="#86C1EB" stroke-width="3.2" stroke-linecap="round">
+              <line x1="186" y1="188" x2="148" y2="212"/>
+              <line x1="192" y1="194" x2="158" y2="218"/>
+              <line x1="182" y1="184" x2="140" y2="205"/>
+            </g>${svgBottle()}`);
+        }
+        if (index === 1) {
+          return svgBase('s2', `${svgTubBack()}
+            <g fill="#FFFFFF" stroke="${STROKE}" stroke-width="2.4">
+              <circle cx="92" cy="252" r="18"/><circle cx="124" cy="248" r="20"/>
+              <circle cx="164" cy="250" r="20"/><circle cx="198" cy="252" r="18"/>
+            </g>
+            ${svgPuppy(false)}
+            <g fill="#FFFFFF" stroke="${STROKE}" stroke-width="2.4">
+              <circle cx="132" cy="180" r="13"/><circle cx="152" cy="176" r="13"/><circle cx="144" cy="170" r="13"/>
+            </g>
+            ${svgTubFront()}${svgBoyBase('sponge')}${svgBottle()}`);
+        }
+        if (index === 2) {
+          return svgBase('s3', `${svgTubBack()}
+            <g fill="#FFFFFF" stroke="${STROKE}" stroke-width="2.4">
+              <circle cx="88" cy="252" r="19"/><circle cx="120" cy="246" r="21"/>
+              <circle cx="162" cy="248" r="20"/><circle cx="198" cy="252" r="18"/>
+            </g>
+            ${svgPuppy(false)}${svgTubFront()}${svgBoyBase('shower')}
+            <g stroke="#86C1EB" stroke-width="3.2" stroke-linecap="round">
+              <line x1="186" y1="188" x2="148" y2="212"/>
+              <line x1="192" y1="194" x2="158" y2="218"/>
+            </g>
+            ${svgBottle()}
+            <g transform="translate(306,320) rotate(-8)" stroke="${STROKE}">
+              <rect x="-24" y="-12" width="48" height="22" rx="8" fill="#F7E396" stroke-width="2.8"/>
+            </g>`);
+        }
+        return svgBase('s4', `
+          <path d="M52 292 C48 276 72 264 116 262 C164 260 202 254 224 260 C236 266 238 286 226 304 C208 328 158 334 112 330 C72 326 56 312 52 292 Z" fill="#F5CBBF" stroke="${STROKE}" stroke-width="3.2"/>
+          ${svgPuppy(true)}${svgBoyBase('dryer')}
+          <g fill="none" stroke="#C7B29F" stroke-width="2.8" stroke-linecap="round">
+            <path d="M174 186 C158 190 144 186 136 176"/>
+            <path d="M176 196 C156 202 140 198 130 190"/>
+          </g>`);
+      }
+
+      // ============================================================
+      // 四、IndexedDB 圖片資料庫（puppy_bath_img_db）
+      // ============================================================
+      const IDB_NAME = 'puppy_bath_img_db';
+      const IDB_STORE = 'images';
+
+      function openImageDB() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) {
+            reject(new Error('No IndexedDB'));
+            return;
+          }
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function idbGetImage(stepId) {
+        try {
+          const db = await openImageDB();
+          return await new Promise((resolve) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get(String(stepId));
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          });
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function idbSetImage(stepId, dataUrl) {
+        try {
+          const db = await openImageDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            const req = tx.objectStore(IDB_STORE).put(dataUrl, String(stepId));
+            req.onsuccess = () => resolve();
+            req.onerror = () => reject(req.error);
+          });
+        } catch (_) {}
+      }
+
+      async function idbDeleteImage(stepId) {
+        try {
+          const db = await openImageDB();
+          await new Promise((resolve) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            const req = tx.objectStore(IDB_STORE).delete(String(stepId));
+            req.onsuccess = () => resolve();
+            req.onerror = () => resolve();
+          });
+        } catch (_) {}
+      }
+
+      async function idbClearAllImages() {
+        try {
+          const db = await openImageDB();
+          await new Promise((resolve) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            const req = tx.objectStore(IDB_STORE).clear();
+            req.onsuccess = () => resolve();
+            req.onerror = () => resolve();
+          });
+        } catch (_) {}
+      }
+
+      // ============================================================
+      // 五、設定檔、工作階段與共用工具函式
+      // ============================================================
+      function createDefaultConfig() {
+        return {
+          adminPasswordHash: DEFAULT_ADMIN_HASH,
+          codes: [
+            {
+              code: 'ST001',
+              label: '預設示範代號',
+              enabled: true,
+              createdAt: new Date().toISOString(),
+              lastUsedAt: null,
+              usedCount: 0,
+            },
+          ],
+          logs: [],
+        };
+      }
+
+      function normalizeConfig(raw) {
+        if (!raw || typeof raw !== 'object') return createDefaultConfig();
+        const hash = typeof raw.adminPasswordHash === 'string' && raw.adminPasswordHash.length === 64
+          ? raw.adminPasswordHash
+          : DEFAULT_ADMIN_HASH;
+        const rawCodes = Array.isArray(raw.codes) ? raw.codes : createDefaultConfig().codes;
+        const seen = new Set();
+        const codes = [];
+        for (const item of rawCodes) {
+          if (!item || typeof item.code !== 'string') continue;
+          const code = item.code.trim().toUpperCase();
+          if (!code || seen.has(code)) continue;
+          seen.add(code);
+          codes.push({
+            code,
+            label: typeof item.label === 'string' ? item.label.trim().slice(0, 40) : '',
+            enabled: item.enabled !== false,
+            createdAt: typeof item.createdAt === 'string' ? item.createdAt : new Date().toISOString(),
+            lastUsedAt: typeof item.lastUsedAt === 'string' ? item.lastUsedAt : null,
+            usedCount: Number.isFinite(Number(item.usedCount)) ? Math.max(0, Number(item.usedCount)) : 0,
+          });
+        }
+        const rawLogs = Array.isArray(raw.logs) ? raw.logs : [];
+        const logs = rawLogs
+          .filter(l => l && typeof l.action === 'string')
+          .slice(0, 30)
+          .map(l => ({
+            time: typeof l.time === 'string' ? l.time : new Date().toISOString(),
+            code: typeof l.code === 'string' ? l.code : '—',
+            action: l.action,
+          }));
+        return { adminPasswordHash: hash, codes, logs };
+      }
+
+      function loadConfig() {
+        try {
+          const saved = localStorage.getItem(LS_CONFIG_KEY);
+          if (saved) {
+            return normalizeConfig(JSON.parse(saved));
+          }
+        } catch (_) {}
+        if (EMBEDDED_CONFIG && typeof EMBEDDED_CONFIG === 'object') {
+          try {
+            return normalizeConfig(JSON.parse(JSON.stringify(EMBEDDED_CONFIG)));
+          } catch (_) {}
+        }
+        return createDefaultConfig();
+      }
+
+      function saveConfig() {
+        try {
+          localStorage.setItem(LS_CONFIG_KEY, JSON.stringify(state.config));
+        } catch (_) {}
+      }
+
+      function loadSession() {
+        try {
+          const raw = sessionStorage.getItem(SS_SESSION_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function saveSession(session) {
+        state.session = session;
+        try {
+          sessionStorage.setItem(SS_SESSION_KEY, JSON.stringify(session));
+        } catch (_) {}
+      }
+
+      function clearSession() {
+        state.session = null;
+        try {
+          sessionStorage.removeItem(SS_SESSION_KEY);
+        } catch (_) {}
+      }
+
+      function addLog(code, action) {
+        state.config.logs.unshift({
+          time: new Date().toISOString(),
+          code: code || '—',
+          action,
+        });
+        if (state.config.logs.length > 30) {
+          state.config.logs.length = 30;
+        }
+        saveConfig();
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatDateTime(iso) {
+        if (!iso) return '從未使用';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '—';
+        const pad = (n) => (n < 10 ? '0' + n : String(n));
+        return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function copyText(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          const ok = document.execCommand('copy');
+          ta.remove();
+          if (ok) return true;
+        } catch (_) {}
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+          return true;
+        }
+        return false;
+      }
+
+      // ============================================================
+      // 六、全域狀態與圖片解析引擎
+      // ============================================================
+      const state = {
+        config: null,
+        session: null,
+        activeTab: 'images',
+        codeFilter: 'all',
+        codeSearch: '',
+        editingCode: null,
+        resolved: [null, null, null, null],
+        slots: [null, null, null, null],
+        tray: [],
+        selectedCardId: null,
+        checkStatus: [null, null, null, null],
+        showConnectives: false,
+        showGuide: false,
+        lockFirst: false,
+        recordings: [null, null, null, null],
+        recordingSlot: null,
+        playingSlot: null,
+        isPlayingStory: false,
+        loupeEnabled: false,
+        lightboxCardId: null,
+      };
+
+      function probeImage(src) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => resolve(true);
+          img.onerror = () => resolve(false);
+          img.src = src;
+        });
+      }
+
+      async function resolveSingleStepImage(index) {
+        const step = STEPS[index];
+        if (Array.isArray(EMBEDDED_IMAGES) && typeof EMBEDDED_IMAGES[index] === 'string' && EMBEDDED_IMAGES[index].startsWith('data:image/')) {
+          const cachedOverride = await idbGetImage(step.id);
+          if (cachedOverride && typeof cachedOverride === 'string' && cachedOverride.startsWith('data:image/')) {
+            return { type: 'img', src: cachedOverride, source: 'uploaded' };
+          }
+          return { type: 'img', src: EMBEDDED_IMAGES[index], source: 'embedded' };
+        }
+        const cached = await idbGetImage(step.id);
+        if (cached && typeof cached === 'string' && cached.startsWith('data:image/')) {
+          return { type: 'img', src: cached, source: 'uploaded' };
+        }
+        if (await probeImage(step.primarySrc)) {
+          return { type: 'img', src: step.primarySrc, source: 'primary' };
+        }
+        if (await probeImage(step.secondarySrc)) {
+          return { type: 'img', src: step.secondarySrc, source: 'secondary' };
+        }
+        return { type: 'svg', src: null, source: 'svg' };
+      }
+
+      async function resolveAllImages() {
+        for (let i = 0; i < 4; i++) {
+          state.resolved[i] = await resolveSingleStepImage(i);
+        }
+        updateAdminImageStatusChip();
+      }
+
+      function getArtworkHTML(cardId) {
+        const idx = cardId - 1;
+        const res = state.resolved[idx];
+        if (!res || res.type === 'svg' || !res.src) {
+          return getFallbackSvg(idx);
+        }
+        return `<img src="${res.src}" alt="${STEPS[idx].label}" draggable="false" />`;
+      }
+
+      function getSourceLabel(source) {
+        if (source === 'embedded') return '已內嵌原圖';
+        if (source === 'uploaded') return '已自訂上傳';
+        if (source === 'primary' || source === 'secondary') return '已載入原圖';
+        return '預設備用插畫';
+      }
+
+      function updateAdminImageStatusChip() {
+        const dot = document.getElementById('admin-img-status-dot');
+        const text = document.getElementById('admin-img-status-text');
+        if (!dot || !text) return;
+        const anySvg = state.resolved.some(r => !r || r.source === 'svg');
+        if (anySvg) {
+          dot.classList.add('is-fallback');
+          text.textContent = '目前含備用 SVG（可於下方匯入原圖）';
+        } else {
+          dot.classList.remove('is-fallback');
+          text.textContent = '已載入全部 4 張 JPEG 原圖';
+        }
+      }
+
+      function compressImageFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const maxDim = 960;
+              let { width, height } = img;
+              if (width > maxDim || height > maxDim) {
+                const ratio = Math.min(maxDim / width, maxDim / height);
+                width = Math.round(width * ratio);
+                height = Math.round(height * ratio);
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, width, height);
+              ctx.drawImage(img, 0, 0, width, height);
+              resolve(canvas.toDataURL('image/jpeg', 0.86));
+            };
+            img.onerror = () => reject(new Error('Image decode failed'));
+            img.src = reader.result;
+          };
+          reader.onerror = () => reject(new Error('File read failed'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // ============================================================
+      // 七、音效、Toast、紙屑、粵語朗讀與確認對話框
+      // ============================================================
+      let audioCtx = null;
+      let activeDrag = null;
+      let mediaRecorder = null;
+      let mediaStream = null;
+      let audioChunks = [];
+      let recTimerInterval = null;
+      let recSeconds = 0;
+      let activeAudioEl = null;
+      let storyAbortController = null;
+      let confirmResolver = null;
+
+      const gateViewEl = document.getElementById('gate-view');
+      const appViewEl = document.getElementById('app-view');
+      const adminViewEl = document.getElementById('admin-view');
+      const slotsGridEl = document.getElementById('slots-grid');
+      const cardTrayEl = document.getElementById('card-tray');
+      const traySectionEl = document.getElementById('tray-section');
+      const toastContainerEl = document.getElementById('toast-container');
+
+      const confirmModal = document.getElementById('confirm-modal');
+      const confirmTitleEl = document.getElementById('confirm-title');
+      const confirmMsgEl = document.getElementById('confirm-message');
+      const confirmOkBtn = document.getElementById('confirm-ok-btn');
+      const confirmCancelBtn = document.getElementById('confirm-cancel-btn');
+
+      function showConfirm({ title = '請確認', message = '', okText = '確定', cancelText = '取消', danger = true }) {
+        return new Promise((resolve) => {
+          confirmResolver = resolve;
+          confirmTitleEl.textContent = title;
+          confirmMsgEl.textContent = message;
+          confirmOkBtn.textContent = okText;
+          confirmCancelBtn.textContent = cancelText;
+          confirmOkBtn.classList.toggle('danger-solid', Boolean(danger));
+          confirmOkBtn.classList.toggle('mint', !danger);
+          confirmModal.classList.add('is-open');
+        });
+      }
+
+      function closeConfirm(result) {
+        confirmModal.classList.remove('is-open');
+        if (confirmResolver) {
+          const fn = confirmResolver;
+          confirmResolver = null;
+          fn(result);
+        }
+      }
+
+      confirmOkBtn.addEventListener('click', () => closeConfirm(true));
+      confirmCancelBtn.addEventListener('click', () => closeConfirm(false));
+      confirmModal.addEventListener('click', (e) => {
+        if (e.target === confirmModal) closeConfirm(false);
+      });
+
+      function unlockAudio() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        } catch (_) {}
+      }
+
+      function playTone(freq, dur, type = 'sine', vol = 0.13, delay = 0) {
+        if (!audioCtx) return;
+        try {
+          const t = audioCtx.currentTime + delay;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.03);
+        } catch (_) {}
+      }
+
+      const sfx = {
+        pop: () => { unlockAudio(); playTone(520, 0.08, 'sine', 0.11); playTone(680, 0.08, 'sine', 0.09, 0.04); },
+        select: () => { unlockAudio(); playTone(600, 0.07, 'triangle', 0.09); },
+        wrong: () => { unlockAudio(); playTone(280, 0.16, 'triangle', 0.11); playTone(230, 0.22, 'triangle', 0.11, 0.12); },
+        correct: () => { unlockAudio(); playTone(587.33, 0.14, 'sine', 0.12); playTone(880, 0.22, 'sine', 0.12, 0.09); },
+        fanfare: () => {
+          unlockAudio();
+          [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => playTone(n, 0.28, 'sine', 0.13, i * 0.1));
+        },
+      };
+
+      function showToast(message, type = 'info') {
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = message;
+        toastContainerEl.appendChild(el);
+        requestAnimationFrame(() => el.classList.add('is-show'));
+        setTimeout(() => {
+          el.classList.remove('is-show');
+          setTimeout(() => el.remove(), 280);
+        }, 3600);
+      }
+
+      function launchConfetti() {
+        const colors = ['#A8D5EE', '#FCE398', '#B7E3D4', '#F9CBB9', '#DCC8EE'];
+        for (let i = 0; i < 40; i++) {
+          const p = document.createElement('div');
+          p.className = 'confetti-piece';
+          const sz = 8 + Math.random() * 8;
+          p.style.width = `${sz}px`;
+          p.style.height = `${sz * (0.6 + Math.random() * 0.5)}px`;
+          p.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+          p.style.left = `${Math.random() * 100}vw`;
+          p.style.backgroundColor = colors[i % colors.length];
+          p.style.animationDuration = `${1.9 + Math.random() * 1.4}s`;
+          p.style.animationDelay = `${Math.random() * 0.4}s`;
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), 3900);
+        }
+      }
+
+      function speakCantonese(text, pillEl = null) {
+        if (pillEl) {
+          pillEl.classList.remove('is-active');
+          void pillEl.offsetWidth;
+          pillEl.classList.add('is-active');
+        }
+        if (!('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          const voices = window.speechSynthesis.getVoices();
+          const voice =
+            voices.find(v => v.lang === 'zh-HK') ||
+            voices.find(v => v.lang.startsWith('zh-HK')) ||
+            voices.find(v => v.lang === 'zh-TW') ||
+            voices.find(v => v.lang.startsWith('zh'));
+          if (voice) {
+            u.voice = voice;
+            u.lang = voice.lang;
+          } else {
+            u.lang = 'zh-HK';
+          }
+          u.rate = 0.88;
+          u.pitch = 1.05;
+          window.speechSynthesis.speak(u);
+        } catch (_) {}
+      }
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+      }
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${m}:${s < 10 ? '0' : ''}${s}`;
+      }
+
+      function shuffleOrder(includeStep1) {
+        const arr = includeStep1 ? [1, 2, 3, 4] : [2, 3, 4];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        if (includeStep1 && arr.every((v, i) => v === i + 1)) {
+          [arr[0], arr[1]] = [arr[1], arr[0]];
+        } else if (!includeStep1 && arr.every((v, i) => v === i + 2)) {
+          [arr[0], arr[1]] = [arr[1], arr[0]];
+        }
+        return arr;
+      }
+
+      // ============================================================
+      // 八、視圖切換、代號登入與管理員登入
+      // ============================================================
+      const gateForm = document.getElementById('gate-form');
+      const inputUserCode = document.getElementById('input-user-code');
+      const gateError = document.getElementById('gate-error');
+      const activeUserBadge = document.getElementById('active-user-badge');
+      const btnExitApp = document.getElementById('btn-exit-app');
+
+      const adminLoginModal = document.getElementById('admin-login-modal');
+      const adminLoginForm = document.getElementById('admin-login-form');
+      const inputAdminPw = document.getElementById('input-admin-password');
+      const adminLoginError = document.getElementById('admin-login-error');
+      const btnTogglePwEye = document.getElementById('btn-toggle-pw-eye');
+
+      function resetTrainingSwitches() {
+        state.showConnectives = false;
+        state.showGuide = false;
+        state.lockFirst = false;
+        document.getElementById('toggle-connectives').checked = false;
+        document.getElementById('toggle-guide').checked = false;
+        document.getElementById('toggle-lock-first').checked = false;
+        document.getElementById('connective-strip').classList.add('is-hidden');
+        document.getElementById('adult-subbar').classList.add('is-hidden');
+      }
+
+      function showView(viewName) {
+        gateViewEl.classList.toggle('is-hidden', viewName !== 'gate');
+        appViewEl.classList.toggle('is-hidden', viewName !== 'app');
+        adminViewEl.classList.toggle('is-hidden', viewName !== 'admin');
+
+        if (viewName === 'gate') {
+          gateError.classList.add('is-hidden');
+          gateError.textContent = '';
+          setTimeout(() => inputUserCode.focus(), 50);
+        } else if (viewName === 'app') {
+          const isPreview = state.session && state.session.role === 'admin' && state.session.isPreview;
+          if (isPreview) {
+            activeUserBadge.textContent = '管理員預覽模式';
+            activeUserBadge.classList.add('is-preview');
+            btnExitApp.textContent = '返回後台';
+          } else {
+            const code = state.session ? state.session.code : '';
+            activeUserBadge.textContent = `代號：${code}`;
+            activeUserBadge.classList.remove('is-preview');
+            btnExitApp.textContent = '離開';
+          }
+          renderAll();
+        } else if (viewName === 'admin') {
+          updateAdminImageStatusChip();
+          renderManagerGrid();
+          renderCodesList();
+          renderLogsList();
+        }
+        window.scrollTo(0, 0);
+      }
+
+      inputUserCode.addEventListener('input', () => {
+        gateError.classList.add('is-hidden');
+      });
+
+      gateForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        unlockAudio();
+        const code = inputUserCode.value.trim().toUpperCase();
+        if (!code) {
+          gateError.textContent = '請輸入訓練代號。';
+          gateError.classList.remove('is-hidden');
+          sfx.wrong();
+          return;
+        }
+        const entry = state.config.codes.find(c => c.code === code);
+        if (!entry) {
+          gateError.textContent = '找不到此訓練代號，請向治療師確認後重試。';
+          gateError.classList.remove('is-hidden');
+          sfx.wrong();
+          return;
+        }
+        if (!entry.enabled) {
+          gateError.textContent = '此訓練代號目前已停用，請聯絡治療師。';
+          gateError.classList.remove('is-hidden');
+          sfx.wrong();
+          return;
+        }
+
+        entry.usedCount += 1;
+        entry.lastUsedAt = new Date().toISOString();
+        addLog(entry.code, '進入訓練');
+        saveSession({ role: 'user', code: entry.code, label: entry.label });
+        inputUserCode.value = '';
+        clearAllRecordings();
+        resetTrainingSwitches();
+        resetShuffle();
+        showView('app');
+        sfx.correct();
+        showToast(entry.label ? `歡迎 ${entry.label}（${entry.code}）！` : `歡迎（${entry.code}）開始訓練！`, 'success');
+      });
+
+      function openAdminLoginModal() {
+        inputAdminPw.value = '';
+        inputAdminPw.type = 'password';
+        adminLoginError.classList.add('is-hidden');
+        adminLoginError.textContent = '';
+        adminLoginModal.classList.add('is-open');
+        setTimeout(() => inputAdminPw.focus(), 60);
+      }
+
+      function closeAdminLoginModal() {
+        adminLoginModal.classList.remove('is-open');
+        inputAdminPw.value = '';
+        inputAdminPw.type = 'password';
+        adminLoginError.classList.add('is-hidden');
+      }
+
+      document.getElementById('btn-open-admin-login').addEventListener('click', openAdminLoginModal);
+      document.getElementById('admin-login-close').addEventListener('click', closeAdminLoginModal);
+      document.getElementById('btn-admin-login-cancel').addEventListener('click', closeAdminLoginModal);
+      adminLoginModal.addEventListener('click', (e) => {
+        if (e.target === adminLoginModal) closeAdminLoginModal();
+      });
+
+      btnTogglePwEye.addEventListener('click', () => {
+        inputAdminPw.type = inputAdminPw.type === 'password' ? 'text' : 'password';
+        inputAdminPw.focus();
+      });
+
+      inputAdminPw.addEventListener('input', () => {
+        adminLoginError.classList.add('is-hidden');
+      });
+
+      adminLoginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        unlockAudio();
+        const pw = inputAdminPw.value;
+        if (!pw) {
+          adminLoginError.textContent = '請輸入管理員密碼。';
+          adminLoginError.classList.remove('is-hidden');
+          sfx.wrong();
+          return;
+        }
         if (sha256(pw) !== state.config.adminPasswordHash) {
           adminLoginError.textContent = '密碼不正確，請重試。';
           adminLoginError.classList.remove('is-hidden');
@@ -1900,7 +2850,1080 @@
           sfx.wrong();
           return;
         }
-// ... existing code ... -->
+        closeAdminLoginModal();
+        saveSession({ role: 'admin', isPreview: false });
+        addLog('ADMIN', '管理員登入後台');
+        switchAdminTab('images');
+        showView('admin');
+        sfx.correct();
+        showToast('已登入管理員後台。', 'success');
+      });
+
+      btnExitApp.addEventListener('click', async () => {
+        unlockAudio();
+        const isPreview = state.session && state.session.role === 'admin' && state.session.isPreview;
+        if (isPreview) {
+          if (state.isPlayingStory) stopStoryPlayback();
+          if (state.recordingSlot !== null) stopRecording();
+          stopActiveAudio();
+          clearAllRecordings();
+          resetTrainingSwitches();
+          saveSession({ role: 'admin', isPreview: false });
+          showView('admin');
+          return;
+        }
+        const ok = await showConfirm({
+          title: '離開訓練？',
+          message: '確定要離開目前嘅訓練並返回登入頁嗎？（未儲存嘅錄音將會清除）',
+          okText: '離開',
+          cancelText: '繼續玩',
+          danger: false,
+        });
+        if (!ok) return;
+        if (state.isPlayingStory) stopStoryPlayback();
+        if (state.recordingSlot !== null) stopRecording();
+        stopActiveAudio();
+        clearAllRecordings();
+        resetTrainingSwitches();
+        clearSession();
+        showView('gate');
+      });
+
+      // ============================================================
+      // 九、訓練模式 UI 渲染
+      // ============================================================
+      function createCardElement(cardId, isLocked) {
+        const card = document.createElement('div');
+        card.className = `story-card ${isLocked ? 'is-locked' : ''}`;
+        card.dataset.cardId = String(cardId);
+        if (state.selectedCardId === cardId) card.classList.add('is-selected');
+        card.innerHTML = getArtworkHTML(cardId);
+
+        const zoomBtn = document.createElement('button');
+        zoomBtn.type = 'button';
+        zoomBtn.className = 'zoom-btn';
+        zoomBtn.setAttribute('aria-label', '放大看細節');
+        zoomBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.2" y2="16.2"/></svg>`;
+        zoomBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+        zoomBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openLightbox(cardId);
+        });
+        card.appendChild(zoomBtn);
+
+        card.addEventListener('dblclick', (e) => {
+          e.stopPropagation();
+          openLightbox(cardId);
+        });
+
+        if (!isLocked) {
+          attachPointerDrag(card, cardId);
+        }
+        return card;
+      }
+
+      function renderSlots() {
+        slotsGridEl.innerHTML = '';
+        const isFull = state.slots.every(s => s !== null);
+        document.getElementById('btn-check').classList.toggle('is-ready', isFull);
+
+        for (let i = 0; i < 4; i++) {
+          const cardId = state.slots[i];
+          const status = state.checkStatus[i];
+          const rec = state.recordings[i];
+          const isRec = state.recordingSlot === i;
+          const isPlay = state.playingSlot === i;
+          const isLocked = state.lockFirst && i === 0 && cardId === 1;
+
+          const col = document.createElement('div');
+          col.className = 'slot-col';
+          col.dataset.slotCol = String(i);
+          if (state.isPlayingStory) {
+            col.classList.add(isPlay ? 'story-spotlight' : 'story-dimmed');
+          }
+
+          const boxWrap = document.createElement('div');
+          boxWrap.className = 'slot-box-wrap';
+
+          const dropSlot = document.createElement('div');
+          dropSlot.className = 'drop-slot';
+          dropSlot.dataset.slotIndex = String(i);
+          if (cardId !== null) dropSlot.classList.add('has-card');
+          if (status === 'correct') dropSlot.classList.add('is-correct');
+          if (status === 'wrong') dropSlot.classList.add('is-wrong');
+          if (state.selectedCardId !== null && cardId === null) dropSlot.classList.add('is-tap-target');
+
+          const num = document.createElement('div');
+          num.className = `slot-num s${i}`;
+          num.textContent = String(i + 1);
+          dropSlot.appendChild(num);
+
+          if (isLocked) {
+            const lock = document.createElement('div');
+            lock.className = 'lock-icon-badge';
+            lock.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5A463B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+            dropSlot.appendChild(lock);
+          }
+
+          if (status === 'correct') {
+            const star = document.createElement('div');
+            star.className = 'star-badge';
+            star.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="#F0B429"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+            dropSlot.appendChild(star);
+          }
+
+          if (cardId !== null) {
+            dropSlot.appendChild(createCardElement(cardId, isLocked));
+          } else {
+            const hint = document.createElement('span');
+            hint.className = 'slot-empty-hint';
+            hint.textContent = String(i + 1);
+            dropSlot.appendChild(hint);
+          }
+
+          dropSlot.addEventListener('click', (e) => {
+            if (e.target.closest('.story-card')) return;
+            if (state.selectedCardId !== null) placeCardInSlot(state.selectedCardId, i);
+          });
+
+          boxWrap.appendChild(dropSlot);
+
+          if (i < 3) {
+            const arrow = document.createElement('div');
+            arrow.className = 'slot-arrow';
+            arrow.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>`;
+            boxWrap.appendChild(arrow);
+          }
+          col.appendChild(boxWrap);
+
+          const recBar = document.createElement('div');
+          recBar.className = 'rec-bar';
+
+          const recBtn = document.createElement('button');
+          recBtn.type = 'button';
+          recBtn.className = `rec-btn ${isRec ? 'is-recording' : ''}`;
+          if (isRec) {
+            recBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span class="rec-timer">${formatTime(recSeconds)}</span>`;
+          } else {
+            recBtn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#E66D67" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg><span>${rec ? '重錄' : '錄音'}</span>`;
+          }
+          recBtn.addEventListener('click', () => handleRecordToggle(i));
+          recBar.appendChild(recBtn);
+
+          if (rec) {
+            const playBtn = document.createElement('button');
+            playBtn.type = 'button';
+            playBtn.className = `rec-btn play-btn ${isPlay && !state.isPlayingStory ? 'is-playing' : ''}`;
+            playBtn.setAttribute('aria-label', '重溫錄音');
+            playBtn.innerHTML = isPlay && !state.isPlayingStory
+              ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`
+              : `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>`;
+            playBtn.addEventListener('click', () => handlePlaySingle(i));
+            recBar.appendChild(playBtn);
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'rec-btn del-btn';
+            delBtn.setAttribute('aria-label', '刪除錄音');
+            delBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>`;
+            delBtn.addEventListener('click', () => deleteRecording(i));
+            recBar.appendChild(delBtn);
+          }
+
+          col.appendChild(recBar);
+
+          const guide = document.createElement('p');
+          guide.className = `parent-guide-card ${state.showGuide ? '' : 'is-hidden'}`;
+          guide.innerHTML = STEPS[i].prompt;
+          col.appendChild(guide);
+
+          slotsGridEl.appendChild(col);
+        }
+      }
+
+      function renderTray() {
+        cardTrayEl.innerHTML = '';
+        if (state.tray.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'tray-empty';
+          empty.textContent = '四張圖卡都放好喇！可以按「核對答案」或者錄音講故事～';
+          cardTrayEl.appendChild(empty);
+          return;
+        }
+        state.tray.forEach(cardId => {
+          const wrap = document.createElement('div');
+          wrap.className = 'tray-slot-wrap';
+          wrap.appendChild(createCardElement(cardId, false));
+          cardTrayEl.appendChild(wrap);
+        });
+      }
+
+      function renderAll() {
+        renderSlots();
+        renderTray();
+      }
+
+      // ============================================================
+      // 十、雙模式拖曳（Pointer Events）與點擊放置（Tap-to-Place）
+      // ============================================================
+      function clearCheck() {
+        if (state.checkStatus.some(s => s !== null)) state.checkStatus = [null, null, null, null];
+      }
+
+      function findLoc(cardId) {
+        const s = state.slots.indexOf(cardId);
+        if (s !== -1) return { area: 'slot', index: s };
+        const t = state.tray.indexOf(cardId);
+        if (t !== -1) return { area: 'tray', index: t };
+        return null;
+      }
+
+      function placeCardInSlot(cardId, targetIdx) {
+        if (state.lockFirst && targetIdx === 0) return;
+        const from = findLoc(cardId);
+        if (!from) return;
+        if (from.area === 'slot' && from.index === targetIdx) {
+          state.selectedCardId = null;
+          renderAll();
+          return;
+        }
+        const existing = state.slots[targetIdx];
+        if (from.area === 'slot') {
+          state.slots[targetIdx] = cardId;
+          state.slots[from.index] = existing;
+        } else {
+          state.tray.splice(from.index, 1);
+          state.slots[targetIdx] = cardId;
+          if (existing !== null) state.tray.splice(from.index, 0, existing);
+        }
+        state.selectedCardId = null;
+        clearCheck();
+        sfx.pop();
+        renderAll();
+      }
+
+      function returnCardToTray(cardId) {
+        const from = findLoc(cardId);
+        if (!from || from.area === 'tray') {
+          state.selectedCardId = null;
+          renderAll();
+          return;
+        }
+        if (state.lockFirst && from.index === 0) return;
+        state.slots[from.index] = null;
+        state.tray.push(cardId);
+        state.selectedCardId = null;
+        clearCheck();
+        sfx.pop();
+        renderAll();
+      }
+
+      function handleTapCard(cardId) {
+        if (state.selectedCardId === null) {
+          state.selectedCardId = cardId;
+          sfx.select();
+          renderAll();
+          return;
+        }
+        if (state.selectedCardId === cardId) {
+          state.selectedCardId = null;
+          renderAll();
+          return;
+        }
+        const loc = findLoc(cardId);
+        if (loc && loc.area === 'slot') {
+          placeCardInSlot(state.selectedCardId, loc.index);
+        } else {
+          state.selectedCardId = cardId;
+          sfx.select();
+          renderAll();
+        }
+      }
+
+      function clearHover() {
+        document.querySelectorAll('.drop-slot.is-drag-over').forEach(e => e.classList.remove('is-drag-over'));
+        traySectionEl.classList.remove('is-drag-over');
+      }
+
+      function updateHover(x, y) {
+        clearHover();
+        if (!activeDrag) return;
+        activeDrag.hoveredSlotIdx = null;
+        activeDrag.hoveredTray = false;
+        const slots = document.querySelectorAll('.drop-slot');
+        for (const el of slots) {
+          const r = el.getBoundingClientRect();
+          if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
+            const idx = Number(el.dataset.slotIndex);
+            if (!(state.lockFirst && idx === 0)) {
+              el.classList.add('is-drag-over');
+              activeDrag.hoveredSlotIdx = idx;
+            }
+            return;
+          }
+        }
+        const tr = traySectionEl.getBoundingClientRect();
+        if (x >= tr.left && x <= tr.right && y >= tr.top && y <= tr.bottom) {
+          traySectionEl.classList.add('is-drag-over');
+          activeDrag.hoveredTray = true;
+        }
+      }
+
+      function attachPointerDrag(cardEl, cardId) {
+        cardEl.addEventListener('pointerdown', (e) => {
+          if (state.isPlayingStory) return;
+          if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+          unlockAudio();
+          cardEl.setPointerCapture(e.pointerId);
+          const rect = cardEl.getBoundingClientRect();
+          activeDrag = {
+            cardId,
+            pointerId: e.pointerId,
+            originEl: cardEl,
+            startX: e.clientX,
+            startY: e.clientY,
+            offsetX: e.clientX - rect.left,
+            offsetY: e.clientY - rect.top,
+            width: rect.width,
+            height: rect.height,
+            isDragging: false,
+            floatingEl: null,
+            hoveredSlotIdx: null,
+            hoveredTray: false,
+          };
+        });
+
+        cardEl.addEventListener('pointermove', (e) => {
+          if (!activeDrag || activeDrag.pointerId !== e.pointerId) return;
+          const dist = Math.hypot(e.clientX - activeDrag.startX, e.clientY - activeDrag.startY);
+          if (!activeDrag.isDragging && dist > 6) {
+            activeDrag.isDragging = true;
+            state.selectedCardId = null;
+            document.querySelectorAll('.story-card.is-selected').forEach(el => el.classList.remove('is-selected'));
+            const clone = cardEl.cloneNode(true);
+            clone.classList.add('dragging-floating');
+            const z = clone.querySelector('.zoom-btn');
+            if (z) z.remove();
+            clone.style.width = `${activeDrag.width}px`;
+            clone.style.height = `${activeDrag.height}px`;
+            clone.style.left = '0px';
+            clone.style.top = '0px';
+            document.body.appendChild(clone);
+            activeDrag.floatingEl = clone;
+            cardEl.classList.add('is-ghost');
+          }
+          if (activeDrag.isDragging && activeDrag.floatingEl) {
+            e.preventDefault();
+            activeDrag.floatingEl.style.transform = `translate3d(${e.clientX - activeDrag.offsetX}px, ${e.clientY - activeDrag.offsetY}px, 0) scale(1.06)`;
+            updateHover(e.clientX, e.clientY);
+          }
+        });
+
+        function finish(e, cancelled) {
+          if (!activeDrag || activeDrag.pointerId !== e.pointerId) return;
+          const d = activeDrag;
+          activeDrag = null;
+          try { cardEl.releasePointerCapture(e.pointerId); } catch (_) {}
+          clearHover();
+          if (d.isDragging) {
+            if (d.floatingEl) d.floatingEl.remove();
+            d.originEl.classList.remove('is-ghost');
+            if (!cancelled) {
+              if (d.hoveredSlotIdx !== null) placeCardInSlot(d.cardId, d.hoveredSlotIdx);
+              else if (d.hoveredTray) returnCardToTray(d.cardId);
+            }
+          } else if (!cancelled) {
+            handleTapCard(d.cardId);
+          }
+        }
+
+        cardEl.addEventListener('pointerup', (e) => finish(e, false));
+        cardEl.addEventListener('pointercancel', (e) => finish(e, true));
+      }
+
+      cardTrayEl.addEventListener('click', (e) => {
+        if (e.target.closest('.story-card')) return;
+        if (state.selectedCardId !== null) returnCardToTray(state.selectedCardId);
+      });
+
+      // ============================================================
+      // 十一、核對答案、重洗牌、鎖定第一步、連接詞與家長指引
+      // ============================================================
+      document.getElementById('btn-check').addEventListener('click', () => {
+        unlockAudio();
+        if (state.isPlayingStory) stopStoryPlayback();
+        if (state.slots.every(s => s === null)) {
+          showToast('請先將圖卡放上格仔再核對呀！', 'warn');
+          return;
+        }
+        let ok = 0;
+        let wrong = false;
+        state.checkStatus = state.slots.map((id, i) => {
+          if (id === null) return null;
+          if (id === i + 1) {
+            ok++;
+            return 'correct';
+          }
+          wrong = true;
+          return 'wrong';
+        });
+        renderSlots();
+        if (ok === 4) {
+          sfx.fanfare();
+          launchConfetti();
+          if (state.session && state.session.role === 'user') {
+            addLog(state.session.code, '完成排序（4/4）');
+          }
+          showToast('好叻呀！4 個步驟全部排啱晒！試下按「錄音」講故事啦！', 'success');
+        } else if (wrong) {
+          sfx.wrong();
+          showToast('橙色格仔嘅次序有啲唔同，用放大鏡睇真啲細節再試吓！', 'warn');
+        } else {
+          sfx.correct();
+          showToast(`排啱咗 ${ok} 張，繼續放埋其他圖卡啦！`, 'info');
+        }
+      });
+
+      function resetShuffle() {
+        if (state.isPlayingStory) stopStoryPlayback();
+        if (state.recordingSlot !== null) stopRecording();
+        stopActiveAudio();
+        state.selectedCardId = null;
+        state.checkStatus = [null, null, null, null];
+        state.playingSlot = null;
+        if (state.lockFirst) {
+          state.slots = [1, null, null, null];
+          state.tray = shuffleOrder(false);
+        } else {
+          state.slots = [null, null, null, null];
+          state.tray = shuffleOrder(true);
+        }
+        renderAll();
+      }
+
+      document.getElementById('btn-shuffle').addEventListener('click', () => {
+        sfx.select();
+        resetShuffle();
+        showToast('已重新洗牌！（已保留錄音）', 'info');
+      });
+
+      document.getElementById('toggle-lock-first').addEventListener('change', (e) => {
+        state.lockFirst = e.target.checked;
+        if (state.lockFirst) {
+          const prevSlot0 = state.slots[0];
+          const loc1 = findLoc(1);
+          if (loc1 && !(loc1.area === 'slot' && loc1.index === 0)) {
+            if (loc1.area === 'slot') {
+              state.slots[loc1.index] = prevSlot0;
+            } else {
+              state.tray.splice(loc1.index, 1);
+              if (prevSlot0 !== null) state.tray.push(prevSlot0);
+            }
+            state.slots[0] = 1;
+          }
+          clearCheck();
+        }
+        renderAll();
+      });
+
+      document.getElementById('toggle-connectives').addEventListener('change', (e) => {
+        state.showConnectives = e.target.checked;
+        document.getElementById('connective-strip').classList.toggle('is-hidden', !state.showConnectives);
+      });
+
+      document.querySelectorAll('.connective-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          unlockAudio();
+          speakCantonese(pill.textContent.trim(), pill);
+        });
+      });
+
+      document.getElementById('toggle-guide').addEventListener('change', (e) => {
+        state.showGuide = e.target.checked;
+        document.getElementById('adult-subbar').classList.toggle('is-hidden', !state.showGuide);
+        renderSlots();
+      });
+
+      // ============================================================
+      // 十二、純淨大圖檢視 & 2.2x 互動放大鏡 Lightbox
+      // ============================================================
+      const lightboxModal = document.getElementById('lightbox-modal');
+      const lightboxStage = document.getElementById('lightbox-stage');
+      const lightboxContent = document.getElementById('lightbox-content');
+      const loupeLens = document.getElementById('loupe-lens');
+      const btnToggleLoupe = document.getElementById('btn-toggle-loupe');
+      const loupeLabel = document.getElementById('loupe-label');
+
+      function openLightbox(cardId) {
+        state.lightboxCardId = cardId;
+        lightboxContent.innerHTML = getArtworkHTML(cardId);
+        state.loupeEnabled = false;
+        loupeLens.style.display = 'none';
+        btnToggleLoupe.classList.remove('is-active');
+        loupeLabel.textContent = '開啟放大鏡';
+        lightboxModal.classList.add('is-open');
+      }
+
+      function closeLightbox() {
+        lightboxModal.classList.remove('is-open');
+        loupeLens.style.display = 'none';
+        state.loupeEnabled = false;
+      }
+
+      document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+      lightboxModal.addEventListener('click', (e) => {
+        if (e.target === lightboxModal) closeLightbox();
+      });
+
+      btnToggleLoupe.addEventListener('click', () => {
+        state.loupeEnabled = !state.loupeEnabled;
+        btnToggleLoupe.classList.toggle('is-active', state.loupeEnabled);
+        loupeLabel.textContent = state.loupeEnabled ? '關閉放大鏡' : '開啟放大鏡';
+        if (!state.loupeEnabled) {
+          loupeLens.style.display = 'none';
+        } else {
+          showToast('拖曳手指喺圖上移動，就可以 2.2 倍放大睇細節！', 'info');
+        }
+      });
+
+      function updateLoupe(clientX, clientY) {
+        if (!state.loupeEnabled || state.lightboxCardId === null) return;
+        const rect = lightboxStage.getBoundingClientRect();
+        const x = Math.max(0, Math.min(rect.width, clientX - rect.left));
+        const y = Math.max(0, Math.min(rect.height, clientY - rect.top));
+        const zoom = 2.2;
+        const lensHalf = 74;
+
+        const res = state.resolved[state.lightboxCardId - 1];
+        let bgUrl = '';
+        if (res && res.type === 'img' && res.src) {
+          bgUrl = `url("${res.src}")`;
+        } else {
+          const svgStr = getFallbackSvg(state.lightboxCardId - 1);
+          bgUrl = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgStr)}")`;
+        }
+
+        loupeLens.style.display = 'block';
+        loupeLens.style.left = `${x - lensHalf}px`;
+        loupeLens.style.top = `${y - lensHalf}px`;
+        loupeLens.style.backgroundImage = bgUrl;
+        loupeLens.style.backgroundSize = `${rect.width * zoom}px ${rect.height * zoom}px`;
+        loupeLens.style.backgroundPosition = `${-(x * zoom - lensHalf)}px ${-(y * zoom - lensHalf)}px`;
+      }
+
+      lightboxStage.addEventListener('pointerdown', (e) => {
+        if (!state.loupeEnabled) return;
+        lightboxStage.setPointerCapture(e.pointerId);
+        updateLoupe(e.clientX, e.clientY);
+      });
+      lightboxStage.addEventListener('pointermove', (e) => {
+        if (!state.loupeEnabled) return;
+        updateLoupe(e.clientX, e.clientY);
+      });
+      lightboxStage.addEventListener('pointerup', () => {
+        if (state.loupeEnabled) loupeLens.style.display = 'none';
+      });
+      lightboxStage.addEventListener('pointercancel', () => {
+        loupeLens.style.display = 'none';
+      });
+
+      // ============================================================
+      // 十三、魔法咪高峰一按式錄音 & 故事聚光燈連播
+      // ============================================================
+      function pickMimeType() {
+        if (typeof MediaRecorder === 'undefined') return '';
+        const list = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'];
+        return list.find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+      }
+
+      function stopActiveAudio() {
+        if (activeAudioEl) {
+          activeAudioEl.pause();
+          activeAudioEl.currentTime = 0;
+          activeAudioEl = null;
+        }
+      }
+
+      function cleanupStream() {
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(t => t.stop());
+          mediaStream = null;
+        }
+      }
+
+      function stopRecording() {
+        clearInterval(recTimerInterval);
+        recTimerInterval = null;
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          try { mediaRecorder.stop(); } catch (_) {}
+        } else {
+          cleanupStream();
+          state.recordingSlot = null;
+          renderSlots();
+        }
+      }
+
+      function deleteRecording(i) {
+        if (state.playingSlot === i) {
+          stopActiveAudio();
+          state.playingSlot = null;
+        }
+        if (state.recordings[i] && state.recordings[i].url) {
+          URL.revokeObjectURL(state.recordings[i].url);
+        }
+        state.recordings[i] = null;
+        sfx.select();
+        renderSlots();
+      }
+
+      function clearAllRecordings() {
+        for (let i = 0; i < 4; i++) {
+          if (state.recordings[i] && state.recordings[i].url) {
+            URL.revokeObjectURL(state.recordings[i].url);
+          }
+          state.recordings[i] = null;
+        }
+      }
+
+      async function handleRecordToggle(i) {
+        unlockAudio();
+        if (state.isPlayingStory) stopStoryPlayback();
+        stopActiveAudio();
+        state.playingSlot = null;
+
+        if (state.recordingSlot === i) {
+          stopRecording();
+          return;
+        }
+        if (state.recordingSlot !== null) stopRecording();
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+          showToast('呢個環境暫時未支援錄音（一般需要 HTTPS／localhost 及 iPad Safari 咪高峰權限），排序同放大鏡功能可照常使用！', 'warn');
+          return;
+        }
+
+        try {
+          mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const mime = pickMimeType();
+          mediaRecorder = mime ? new MediaRecorder(mediaStream, { mimeType: mime }) : new MediaRecorder(mediaStream);
+          audioChunks = [];
+          recSeconds = 0;
+
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) audioChunks.push(e.data);
+          };
+
+          mediaRecorder.onstop = () => {
+            const finalMime = mediaRecorder.mimeType || mime || 'audio/mp4';
+            const blob = new Blob(audioChunks, { type: finalMime });
+            if (state.recordings[i] && state.recordings[i].url) {
+              URL.revokeObjectURL(state.recordings[i].url);
+            }
+            if (blob.size > 0) {
+              state.recordings[i] = { blob, url: URL.createObjectURL(blob), duration: Math.max(1, recSeconds) };
+            }
+            cleanupStream();
+            state.recordingSlot = null;
+            renderSlots();
+          };
+
+          state.recordingSlot = i;
+          mediaRecorder.start();
+          renderSlots();
+
+          clearInterval(recTimerInterval);
+          recTimerInterval = setInterval(() => {
+            recSeconds++;
+            const t = document.querySelector(`[data-slot-col="${i}"] .rec-timer`);
+            if (t) t.textContent = formatTime(recSeconds);
+            if (recSeconds >= 60) {
+              stopRecording();
+              showToast('已錄滿 60 秒，自動幫你儲存好喇！', 'info');
+            }
+          }, 1000);
+        } catch (_) {
+          cleanupStream();
+          state.recordingSlot = null;
+          renderSlots();
+          showToast('未能開啟咪高峰，請喺 Safari 網址列或 iPad「設定」允許咪高峰權限。', 'warn');
+        }
+      }
+
+      function playAudioClip(url) {
+        return new Promise((resolve) => {
+          stopActiveAudio();
+          const audio = document.createElement('audio');
+          audio.setAttribute('playsinline', '');
+          audio.src = url;
+          activeAudioEl = audio;
+          audio.onended = () => { activeAudioEl = null; resolve(); };
+          audio.onerror = () => { activeAudioEl = null; resolve(); };
+          audio.play().catch(() => { activeAudioEl = null; resolve(); });
+        });
+      }
+
+      async function handlePlaySingle(i) {
+        unlockAudio();
+        if (state.isPlayingStory) stopStoryPlayback();
+        if (state.recordingSlot !== null) stopRecording();
+        if (state.playingSlot === i) {
+          stopActiveAudio();
+          state.playingSlot = null;
+          renderSlots();
+          return;
+        }
+        const rec = state.recordings[i];
+        if (!rec) return;
+        state.playingSlot = i;
+        renderSlots();
+        await playAudioClip(rec.url);
+        if (state.playingSlot === i && !state.isPlayingStory) {
+          state.playingSlot = null;
+          renderSlots();
+        }
+      }
+
+      function waitMs(ms, signal) {
+        return new Promise((resolve) => {
+          const timer = setTimeout(resolve, ms);
+          if (signal) signal.addEventListener('abort', () => { clearTimeout(timer); resolve(); }, { once: true });
+        });
+      }
+
+      function updatePlayStoryBtn() {
+        const btn = document.getElementById('btn-play-story');
+        const icon = document.getElementById('play-story-icon');
+        const label = document.getElementById('play-story-label');
+        btn.classList.toggle('is-playing', state.isPlayingStory);
+        icon.innerHTML = state.isPlayingStory
+          ? `<rect x="6" y="6" width="12" height="12" rx="2"/>`
+          : `<path d="M8 5.14v14l11-7-11-7z"/>`;
+        label.textContent = state.isPlayingStory ? '停止播放' : '播放我的故事';
+      }
+
+      function stopStoryPlayback() {
+        if (storyAbortController) {
+          storyAbortController.abort();
+          storyAbortController = null;
+        }
+        stopActiveAudio();
+        state.isPlayingStory = false;
+        state.playingSlot = null;
+        updatePlayStoryBtn();
+        renderSlots();
+      }
+
+      async function startStoryPlayback() {
+        unlockAudio();
+        if (state.recordingSlot !== null) stopRecording();
+        state.isPlayingStory = true;
+        storyAbortController = new AbortController();
+        const { signal } = storyAbortController;
+        updatePlayStoryBtn();
+
+        for (let i = 0; i < 4; i++) {
+          if (signal.aborted) break;
+          state.playingSlot = i;
+          renderSlots();
+
+          if (state.showConnectives) {
+            const pill = document.querySelector(`.connective-pill[data-step="${i}"]`);
+            if (pill) {
+              pill.classList.remove('is-active');
+              void pill.offsetWidth;
+              pill.classList.add('is-active');
+            }
+          }
+
+          if (state.recordings[i]) {
+            await playAudioClip(state.recordings[i].url);
+          } else {
+            await waitMs(3500, signal);
+          }
+          if (signal.aborted) break;
+          await waitMs(300, signal);
+        }
+
+        if (!signal.aborted) {
+          state.isPlayingStory = false;
+          state.playingSlot = null;
+          updatePlayStoryBtn();
+          renderSlots();
+          showToast('故事播完喇！講得好好聽呀！', 'success');
+        }
+      }
+
+      document.getElementById('btn-play-story').addEventListener('click', () => {
+        if (state.isPlayingStory) stopStoryPlayback();
+        else startStoryPlayback();
+      });
+
+      // ============================================================
+      // 十四、管理員專用後台（嚴格權限檢查）
+      // ============================================================
+      function isAdminSession() {
+        return Boolean(state.session && state.session.role === 'admin' && !state.session.isPreview);
+      }
+
+      function switchAdminTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+          btn.classList.toggle('is-active', btn.dataset.tab === tabName);
+        });
+        document.getElementById('tab-images').classList.toggle('is-hidden', tabName !== 'images');
+        document.getElementById('tab-codes').classList.toggle('is-hidden', tabName !== 'codes');
+        document.getElementById('tab-security').classList.toggle('is-hidden', tabName !== 'security');
+        if (tabName === 'images') renderManagerGrid();
+        if (tabName === 'codes') renderCodesList();
+        if (tabName === 'security') renderLogsList();
+      }
+
+      document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!isAdminSession()) return;
+          switchAdminTab(btn.dataset.tab);
+        });
+      });
+
+      document.getElementById('btn-admin-preview').addEventListener('click', () => {
+        if (!isAdminSession()) return;
+        saveSession({ role: 'admin', isPreview: true });
+        clearAllRecordings();
+        resetTrainingSwitches();
+        resetShuffle();
+        showView('app');
+        showToast('已進入管理員預覽模式（訓練介面不可換圖）。', 'info');
+      });
+
+      document.getElementById('btn-admin-logout').addEventListener('click', async () => {
+        if (!isAdminSession()) return;
+        const ok = await showConfirm({
+          title: '登出管理員後台？',
+          message: '登出後需要重新輸入管理員密碼方可進入後台。',
+          okText: '登出',
+          cancelText: '取消',
+          danger: true,
+        });
+        if (!ok) return;
+        clearSession();
+        state.editingCode = null;
+        showView('gate');
+        showToast('已登出管理員後台。', 'info');
+      });
+
+      // --- 分頁 1：插畫管理與匯出 ---
+      const managerGrid = document.getElementById('manager-grid');
+
+      function renderManagerGrid() {
+        if (!managerGrid) return;
+        managerGrid.innerHTML = '';
+        STEPS.forEach((step, idx) => {
+          const res = state.resolved[idx];
+          const isSvg = !res || res.source === 'svg';
+          const item = document.createElement('div');
+          item.className = 'upload-item';
+          item.innerHTML = `
+            <div style="font-size:15px; font-weight:900;">步驟 ${step.id}：${step.label}（${step.conjunction}）</div>
+            <div class="upload-thumb">${getArtworkHTML(step.id)}</div>
+            <span class="src-tag ${isSvg ? 'is-svg' : ''}">${getSourceLabel(res ? res.source : 'svg')}</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+              <label class="admin-btn sky" style="min-height:42px; font-size:13.5px;">
+                更換此圖
+                <input type="file" accept="image/*" style="display:none;" data-single-step="${step.id}" />
+              </label>
+              <button type="button" class="admin-btn warn" style="min-height:42px; font-size:13.5px;" data-reset-step="${step.id}">重設</button>
+            </div>
+          `;
+          item.querySelector('input').addEventListener('change', async (e) => {
+            if (!isAdminSession()) return;
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            try {
+              const dataUrl = await compressImageFile(file);
+              await idbSetImage(step.id, dataUrl);
+              state.resolved[idx] = { type: 'img', src: dataUrl, source: 'uploaded' };
+              updateAdminImageStatusChip();
+              renderManagerGrid();
+              addLog('ADMIN', `更新步驟 ${step.id} 插畫`);
+              showToast(`已更新步驟 ${step.id} 插畫！`, 'success');
+            } catch (_) {
+              showToast('讀取圖片失敗，請選擇有效的圖片檔案。', 'error');
+            }
+          });
+          item.querySelector('[data-reset-step]').addEventListener('click', async () => {
+            if (!isAdminSession()) return;
+            await idbDeleteImage(step.id);
+            state.resolved[idx] = await resolveSingleStepImage(idx);
+            updateAdminImageStatusChip();
+            renderManagerGrid();
+            showToast(`已重設步驟 ${step.id} 為預設來源。`, 'info');
+          });
+          managerGrid.appendChild(item);
+        });
+      }
+
+      document.getElementById('input-batch-upload').addEventListener('change', async (e) => {
+        if (!isAdminSession()) return;
+        const files = Array.from(e.target.files || []);
+        if (files.length === 0) return;
+        const mapped = [null, null, null, null];
+        const leftovers = [];
+
+        files.forEach(file => {
+          const name = file.name;
+          if (name.includes('(3)')) mapped[1] = file;
+          else if (name.includes('(1)')) mapped[2] = file;
+          else if (name.includes('(2)')) mapped[3] = file;
+          else if (name.includes('9477c513a31fcd0c')) mapped[0] = file;
+          else leftovers.push(file);
+        });
+
+        for (const f of leftovers) {
+          const emptyIdx = mapped.indexOf(null);
+          if (emptyIdx !== -1) mapped[emptyIdx] = f;
+        }
+
+        let count = 0;
+        for (let i = 0; i < 4; i++) {
+          if (mapped[i]) {
+            try {
+              const dataUrl = await compressImageFile(mapped[i]);
+              await idbSetImage(i + 1, dataUrl);
+              state.resolved[i] = { type: 'img', src: dataUrl, source: 'uploaded' };
+              count++;
+            } catch (_) {}
+          }
+        }
+        e.target.value = '';
+        updateAdminImageStatusChip();
+        renderManagerGrid();
+        if (count > 0) {
+          addLog('ADMIN', `批量匯入 ${count} 張插畫`);
+          showToast(`已成功匯入並對應 ${count} 張原圖！`, 'success');
+        } else {
+          showToast('未能讀取任何有效圖片檔案。', 'error');
+        }
+      });
+
+      document.getElementById('btn-reset-all-imgs').addEventListener('click', async () => {
+        if (!isAdminSession()) return;
+        const ok = await showConfirm({
+          title: '全部插畫還原預設？',
+          message: '這會清除本機 IndexedDB 中所有自訂上傳的插畫，並改回預設來源。',
+          okText: '還原預設',
+          cancelText: '取消',
+          danger: true,
+        });
+        if (!ok) return;
+        await idbClearAllImages();
+        await resolveAllImages();
+        renderManagerGrid();
+        addLog('ADMIN', '全部插畫還原預設');
+        showToast('已全部還原為預設圖片來源。', 'info');
+      });
+
+      function tryCanvasDataUrl(src) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const maxDim = 960;
+              let { width, height } = img;
+              if (width > maxDim || height > maxDim) {
+                const ratio = Math.min(maxDim / width, maxDim / height);
+                width = Math.round(width * ratio);
+                height = Math.round(height * ratio);
+              }
+              const c = document.createElement('canvas');
+              c.width = width;
+              c.height = height;
+              const ctx = c.getContext('2d');
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, width, height);
+              ctx.drawImage(img, 0, 0, width, height);
+              resolve(c.toDataURL('image/jpeg', 0.86));
+            } catch (err) {
+              reject(err);
+            }
+          };
+          img.onerror = () => reject(new Error('load fail'));
+          img.src = src;
+        });
+      }
+
+      function exportSingleFileHtml(embedImagesData, labelMsg) {
+        const clone = document.documentElement.cloneNode(true);
+
+        // 重設三個主視圖為初始狀態（僅顯示登入頁）
+        const cGate = clone.querySelector('#gate-view');
+        const cApp = clone.querySelector('#app-view');
+        const cAdmin = clone.querySelector('#admin-view');
+        if (cGate) cGate.classList.remove('is-hidden');
+        if (cApp) cApp.classList.add('is-hidden');
+        if (cAdmin) cAdmin.classList.add('is-hidden');
+
+        // 重設折疊面板與錯誤訊息
+        ['#adult-subbar', '#connective-strip', '#gate-error', '#admin-login-error'].forEach(sel => {
+          const el = clone.querySelector(sel);
+          if (el) {
+            el.classList.add('is-hidden');
+            if (sel.includes('error')) el.textContent = '';
+          }
+        });
+
+        // 清空動態容器
+        ['#slots-grid', '#card-tray', '#toast-container', '#manager-grid', '#codes-list', '#logs-list', '#lightbox-content'].forEach(sel => {
+          const el = clone.querySelector(sel);
+          if (el) el.innerHTML = '';
+        });
+
+        // 關閉所有 Modal 與移除浮動元素
+        clone.querySelectorAll('.modal-backdrop.is-open').forEach(m => m.classList.remove('is-open'));
+        clone.querySelectorAll('.confetti-piece, .dragging-floating').forEach(p => p.remove());
+
+        // 重設開關與輸入框屬性（避免匯出展開狀態不同步）
+        clone.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          cb.removeAttribute('checked');
+        });
+        clone.querySelectorAll('input[type="text"], input[type="password"], input[type="search"]').forEach(inp => {
+          inp.setAttribute('value', '');
+        });
+        const cAdminPw = clone.querySelector('#input-admin-password');
+        if (cAdminPw) cAdminPw.setAttribute('type', 'password');
+
+        // 重設放大鏡與播放按鈕
+        const cLoupe = clone.querySelector('#loupe-lens');
+        if (cLoupe) cLoupe.style.display = 'none';
+        const cLoupeBtn = clone.querySelector('#btn-toggle-loupe');
+        if (cLoupeBtn) cLoupeBtn.classList.remove('is-active');
+        const cLoupeLabel = clone.querySelector('#loupe-label');
+        if (cLoupeLabel) cLoupeLabel.textContent = '開啟放大鏡';
+        const cCheckBtn = clone.querySelector('#btn-check');
+        if (cCheckBtn) cCheckBtn.classList.remove('is-ready');
+        const cPlayBtn = clone.querySelector('#btn-play-story');
+        if (cPlayBtn) cPlayBtn.classList.remove('is-playing');
+        const cPlayLabel = clone.querySelector('#play-story-label');
+        if (cPlayLabel) cPlayLabel.textContent = '播放我的故事';
+        const cPlayIcon = clone.querySelector('#play-story-icon');
+        if (cPlayIcon) cPlayIcon.innerHTML = '<path d="M8 5.14v14l11-7-11-7z"/>';
+
+        // 重設後台分頁為第一個
+        clone.querySelectorAll('.admin-tab-btn').forEach(btn => {
+          btn.classList.toggle('is-active', btn.getAttribute('data-tab') === 'images');
+        });
+        const cTabImg = clone.querySelector('#tab-images');
+        const cTabCodes = clone.querySelector('#tab-codes');
+        const cTabSec = clone.querySelector('#tab-security');
+        if (cTabImg) cTabImg.classList.remove('is-hidden');
+        if (cTabCodes) cTabCodes.classList.add('is-hidden');
+        if (cTabSec) cTabSec.classList.add('is-hidden');
+
+        const exportConfig = {
+          adminPasswordHash: state.config.adminPasswordHash,
+          codes: state.config.codes,
+          logs: state.config.logs.slice(0, 30),
+        };
+
         let htmlStr = '<!DOCTYPE html>\n' + clone.outerHTML;
         htmlStr = htmlStr.replace(
           /\/\*__EMBEDDED_IMAGES_START__\*\/[\s\S]*?\/\*__EMBEDDED_IMAGES_END__\*\//,
@@ -1912,11 +3935,358 @@
         );
 
         const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
-// ... existing code ... -->
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast(labelMsg, 'success');
+      }
+
+      document.getElementById('btn-export-full').addEventListener('click', async () => {
+        if (!isAdminSession()) return;
+        const exportData = [null, null, null, null];
+        let taintBlocked = false;
+
+        for (let i = 0; i < 4; i++) {
+          const res = state.resolved[i];
+          if (res && res.type === 'img' && res.src && res.src.startsWith('data:image/')) {
+            exportData[i] = res.src;
+          } else if (res && res.type === 'img' && res.src) {
+            try {
+              exportData[i] = await tryCanvasDataUrl(res.src);
+            } catch (_) {
+              taintBlocked = true;
+            }
+          }
+        }
+
+        if (taintBlocked || exportData.some(x => x === null)) {
+          showToast('請先按上方「一次揀選 4 張原圖」載入本機 JPEG（因瀏覽器安全限制未能直接讀取相對路徑檔案），再按匯出！', 'warn');
+          return;
+        }
+        addLog('ADMIN', '匯出內嵌圖片版 index.html');
+        exportSingleFileHtml(exportData, '已成功匯出內嵌 4 張原圖與設定的單檔版 index.html！');
+      });
+
+      document.getElementById('btn-export-config').addEventListener('click', () => {
+        if (!isAdminSession()) return;
+        const preserved = Array.isArray(EMBEDDED_IMAGES) ? EMBEDDED_IMAGES : [null, null, null, null];
+        addLog('ADMIN', '匯出設定版 index.html');
+        exportSingleFileHtml(preserved, '已成功匯出包含代號與密碼設定的 index.html！');
+      });
+
+      // --- 分頁 2：使用者代號管理 ---
+      const codesListEl = document.getElementById('codes-list');
+      const inputNewCode = document.getElementById('input-new-code');
+      const inputNewLabel = document.getElementById('input-new-label');
+      const inputSearchCode = document.getElementById('input-search-code');
+
+      function renderCodesList() {
+        if (!codesListEl) return;
+        const all = state.config.codes;
+        const enabledCount = all.filter(c => c.enabled).length;
+        document.getElementById('stat-total').textContent = String(all.length);
+        document.getElementById('stat-enabled').textContent = String(enabledCount);
+        document.getElementById('stat-disabled').textContent = String(all.length - enabledCount);
+
+        const kw = state.codeSearch.trim().toLowerCase();
+        const filtered = all.filter(c => {
+          if (state.codeFilter === 'enabled' && !c.enabled) return false;
+          if (state.codeFilter === 'disabled' && c.enabled) return false;
+          if (kw && !c.code.toLowerCase().includes(kw) && !(c.label || '').toLowerCase().includes(kw)) return false;
+          return true;
+        });
+
+        codesListEl.innerHTML = '';
+        if (filtered.length === 0) {
+          codesListEl.innerHTML = `<div style="text-align:center; padding:24px 12px; color:var(--ink-soft); font-size:14px; font-weight:800;">沒有符合條件的訓練代號。</div>`;
+          return;
+        }
+
+        filtered.forEach(entry => {
+          const card = document.createElement('div');
+          card.className = `code-card ${entry.enabled ? '' : 'is-disabled'}`;
+          const isEditing = state.editingCode === entry.code;
+
+          card.innerHTML = `
+            <div class="code-main">
+              <div class="code-head">
+                <span class="code-str">${escapeHtml(entry.code)}</span>
+                <button type="button" class="copy-mini-btn" data-copy-code="${escapeHtml(entry.code)}">複製</button>
+                <span class="state-pill ${entry.enabled ? '' : 'off'}">${entry.enabled ? '啟用中' : '已停用'}</span>
+              </div>
+              ${isEditing
+                ? `<div class="inline-edit-row">
+                    <input type="text" class="text-input" data-edit-input value="${escapeHtml(entry.label || '')}" maxlength="40" placeholder="輸入備註／名稱" style="max-width:240px; min-height:40px; font-size:14px;" />
+                    <button type="button" class="admin-btn mint" data-save-edit style="min-height:40px; font-size:13px;">儲存</button>
+                    <button type="button" class="admin-btn" data-cancel-edit style="min-height:40px; font-size:13px;">取消</button>
+                  </div>`
+                : `<div style="font-size:14px; font-weight:800; color:var(--ink-brown);">${entry.label ? escapeHtml(entry.label) : '<span style="color:var(--ink-soft); font-weight:700;">（未填寫備註）</span>'}</div>`
+              }
+              <div class="code-meta">
+                <span>使用次數：${entry.usedCount}</span>
+                <span>最後使用：${escapeHtml(formatDateTime(entry.lastUsedAt))}</span>
+                <span>建立：${escapeHtml(formatDateTime(entry.createdAt))}</span>
+              </div>
+            </div>
+            <div class="code-actions">
+              <button type="button" class="admin-btn sky" data-edit-code style="min-height:40px; font-size:13px;">編輯備註</button>
+              <button type="button" class="admin-btn ${entry.enabled ? 'warn' : 'mint'}" data-toggle-code style="min-height:40px; font-size:13px;">${entry.enabled ? '停用' : '啟用'}</button>
+              <button type="button" class="admin-btn danger" data-delete-code style="min-height:40px; font-size:13px;">刪除</button>
+            </div>
+          `;
+
+          card.querySelector('[data-copy-code]').addEventListener('click', () => {
+            if (copyText(entry.code)) {
+              showToast(`已複製代號：${entry.code}`, 'success');
+            } else {
+              showToast('無法自動複製，請手動選取代號。', 'warn');
+            }
+          });
+
+          if (isEditing) {
+            const editInput = card.querySelector('[data-edit-input]');
+            const saveEdit = () => {
+              entry.label = editInput.value.trim().slice(0, 40);
+              state.editingCode = null;
+              saveConfig();
+              renderCodesList();
+              showToast(`已更新 ${entry.code} 的備註。`, 'success');
+            };
+            card.querySelector('[data-save-edit]').addEventListener('click', saveEdit);
+            card.querySelector('[data-cancel-edit]').addEventListener('click', () => {
+              state.editingCode = null;
+              renderCodesList();
+            });
+            editInput.addEventListener('keydown', (ev) => {
+              if (ev.key === 'Enter') { ev.preventDefault(); saveEdit(); }
+              if (ev.key === 'Escape') { state.editingCode = null; renderCodesList(); }
+            });
+            setTimeout(() => editInput.focus(), 30);
+          }
+
+          card.querySelector('[data-edit-code]').addEventListener('click', () => {
+            state.editingCode = isEditing ? null : entry.code;
+            renderCodesList();
+          });
+
+          card.querySelector('[data-toggle-code]').addEventListener('click', () => {
+            entry.enabled = !entry.enabled;
+            addLog('ADMIN', `${entry.enabled ? '啟用' : '停用'}代號 ${entry.code}`);
+            renderCodesList();
+            showToast(`已${entry.enabled ? '啟用' : '停用'}代號 ${entry.code}。`, 'info');
+          });
+
+          card.querySelector('[data-delete-code]').addEventListener('click', async () => {
+            const ok = await showConfirm({
+              title: `刪除代號 ${entry.code}？`,
+              message: `確定要永久刪除「${entry.code}」${entry.label ? `（${entry.label}）` : ''}嗎？`,
+              okText: '刪除',
+              cancelText: '取消',
+              danger: true,
+            });
+            if (!ok) return;
+            state.config.codes = state.config.codes.filter(c => c.code !== entry.code);
+            if (state.editingCode === entry.code) state.editingCode = null;
+            addLog('ADMIN', `刪除代號 ${entry.code}`);
+            renderCodesList();
+            showToast(`已刪除代號 ${entry.code}。`, 'info');
+          });
+
+          codesListEl.appendChild(card);
+        });
+      }
+
+      document.getElementById('btn-random-code').addEventListener('click', () => {
+        if (!isAdminSession()) return;
+        const existing = new Set(state.config.codes.map(c => c.code));
+        let candidate = '';
+        for (let tries = 0; tries < 200; tries++) {
+          const num = Math.floor(1000 + Math.random() * 9000);
+          candidate = `ST${num}`;
+          if (!existing.has(candidate)) break;
+        }
+        inputNewCode.value = candidate;
+        inputNewLabel.focus();
+      });
+
+      document.getElementById('form-add-code').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!isAdminSession()) return;
+        const code = inputNewCode.value.trim().toUpperCase();
+        const label = inputNewLabel.value.trim().slice(0, 40);
+        if (!/^[A-Z0-9_-]{2,20}$/.test(code)) {
+          showToast('代號須為 2–20 個英文字母、數字、- 或 _。', 'warn');
+          return;
+        }
+        if (state.config.codes.some(c => c.code === code)) {
+          showToast(`代號 ${code} 已存在，請使用其他代號。`, 'warn');
+          return;
+        }
+        state.config.codes.unshift({
+          code,
+          label,
+          enabled: true,
+          createdAt: new Date().toISOString(),
+          lastUsedAt: null,
+          usedCount: 0,
+        });
+        addLog('ADMIN', `新增代號 ${code}`);
+        inputNewCode.value = '';
+        inputNewLabel.value = '';
+        renderCodesList();
+        showToast(`已新增訓練代號 ${code}！`, 'success');
+      });
+
+      inputSearchCode.addEventListener('input', (e) => {
+        state.codeSearch = e.target.value;
+        renderCodesList();
+      });
+
+      document.querySelectorAll('.filter-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          state.codeFilter = pill.dataset.filter;
+          document.querySelectorAll('.filter-pill').forEach(p => {
+            p.classList.toggle('is-active', p.dataset.filter === state.codeFilter);
+          });
+          renderCodesList();
+        });
+      });
+
+      // --- 分頁 3：安全設定與紀錄 ---
+      document.getElementById('form-change-pw').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!isAdminSession()) return;
+        const curEl = document.getElementById('input-cur-pw');
+        const newEl = document.getElementById('input-new-pw');
+        const cfmEl = document.getElementById('input-confirm-pw');
+
+        if (sha256(curEl.value) !== state.config.adminPasswordHash) {
+          showToast('目前密碼不正確。', 'error');
+          curEl.value = '';
+          return;
+        }
+        if (newEl.value.length < 4) {
+          showToast('新密碼長度至少須為 4 個字元。', 'warn');
+          return;
+        }
+        if (newEl.value !== cfmEl.value) {
+          showToast('兩次輸入的新密碼不一致。', 'warn');
+          return;
+        }
+        state.config.adminPasswordHash = sha256(newEl.value);
+        addLog('ADMIN', '更新管理員密碼');
+        curEl.value = '';
+        newEl.value = '';
+        cfmEl.value = '';
+        renderLogsList();
+        showToast('已更新管理員密碼！請記得匯出新版本以同步到其他裝置。', 'success');
+      });
+
+      document.getElementById('btn-reset-config').addEventListener('click', async () => {
+        if (!isAdminSession()) return;
+        const pwEl = document.getElementById('input-reset-pw');
+        if (sha256(pwEl.value) !== state.config.adminPasswordHash) {
+          showToast('管理員密碼不正確，未能還原設定。', 'error');
+          pwEl.value = '';
+          return;
+        }
+        const ok = await showConfirm({
+          title: '確定還原預設設定？',
+          message: '這會清除本機所有自訂訓練代號、使用紀錄與密碼設定，並恢復為預設狀態。',
+          okText: '還原預設',
+          cancelText: '取消',
+          danger: true,
+        });
+        if (!ok) return;
+        try { localStorage.removeItem(LS_CONFIG_KEY); } catch (_) {}
+        state.config = createDefaultConfig();
+        saveConfig();
+        state.editingCode = null;
+        pwEl.value = '';
         renderCodesList();
         renderLogsList();
         showToast('已還原為預設設定。', 'success');
       });
 
       function renderLogsList() {
-// ... existing code ... -->
+        const logsEl = document.getElementById('logs-list');
+        if (!logsEl) return;
+        logsEl.innerHTML = '';
+        if (state.config.logs.length === 0) {
+          logsEl.innerHTML = `<div style="text-align:center; padding:18px; color:var(--ink-soft); font-size:13.5px; font-weight:800;">暫時沒有使用紀錄。</div>`;
+          return;
+        }
+        state.config.logs.forEach(log => {
+          const row = document.createElement('div');
+          row.className = 'log-row';
+          row.innerHTML = `
+            <div><span class="log-code">${escapeHtml(log.code)}</span>　${escapeHtml(log.action)}</div>
+            <div class="log-time">${escapeHtml(formatDateTime(log.time))}</div>
+          `;
+          logsEl.appendChild(row);
+        });
+      }
+
+      document.getElementById('btn-clear-logs').addEventListener('click', async () => {
+        if (!isAdminSession()) return;
+        const ok = await showConfirm({
+          title: '清除全部使用紀錄？',
+          message: '清除後將無法復原，確定繼續嗎？',
+          okText: '清除',
+          cancelText: '取消',
+          danger: true,
+        });
+        if (!ok) return;
+        state.config.logs = [];
+        saveConfig();
+        renderLogsList();
+        showToast('已清除使用紀錄。', 'info');
+      });
+
+      // 鍵盤 Escape 關閉開啟中的對話框
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (confirmModal.classList.contains('is-open')) {
+          closeConfirm(false);
+        } else if (adminLoginModal.classList.contains('is-open')) {
+          closeAdminLoginModal();
+        } else if (lightboxModal.classList.contains('is-open')) {
+          closeLightbox();
+        }
+      });
+
+      // ============================================================
+      // 十五、啟動初始化
+      // ============================================================
+      window.addEventListener('pointerdown', unlockAudio, { once: true });
+      window.addEventListener('DOMContentLoaded', async () => {
+        state.config = loadConfig();
+        state.tray = shuffleOrder(true);
+        await resolveAllImages();
+
+        const savedSession = loadSession();
+        if (savedSession && savedSession.role === 'admin') {
+          state.session = savedSession;
+          showView(savedSession.isPreview ? 'app' : 'admin');
+        } else if (savedSession && savedSession.role === 'user') {
+          const entry = state.config.codes.find(c => c.code === savedSession.code && c.enabled);
+          if (entry) {
+            state.session = savedSession;
+            showView('app');
+          } else {
+            clearSession();
+            showView('gate');
+          }
+        } else {
+          showView('gate');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
