@@ -60,10 +60,163 @@
       -webkit-touch-callout: none;
     }
 
-    button, label, input { font-family: inherit; }
+    button, label, input, textarea { font-family: inherit; }
+
+    /* 允許輸入框選取文字以便輸入與複製貼上 */
+    input[type="text"],
+    input[type="password"],
+    input[type="search"],
+    textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .is-hidden { display: none !important; }
 
     /* ============================================================
-       2. 主版面（iPad 橫向與直向響應式）
+       2. 登入／入口頁（#gate-view）
+       ============================================================ */
+    .gate-shell {
+      min-height: 100dvh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 460px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 2.5px solid var(--border-soft);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-soft);
+      padding: 34px 28px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .gate-icon {
+      width: 84px;
+      height: 84px;
+      border-radius: 26px;
+      background: var(--step-2);
+      border: 2.5px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    .gate-title {
+      margin: 4px 0 0;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      color: var(--ink-brown);
+    }
+
+    .gate-form {
+      width: 100%;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .gate-label {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink-soft);
+    }
+
+    .code-input {
+      width: 100%;
+      min-height: 58px;
+      border-radius: 18px;
+      border: 2.5px solid var(--border-soft);
+      background: var(--bg-cream);
+      color: var(--ink-brown);
+      font-size: 22px;
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: 0.14em;
+      padding: 8px 16px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .code-input::placeholder {
+      color: rgba(133, 111, 94, 0.45);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      font-size: 17px;
+    }
+
+    .code-input:focus {
+      border-color: var(--step-1);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 4px rgba(168, 213, 238, 0.35);
+    }
+
+    .gate-error {
+      margin: 0;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: #FFF0EF;
+      border: 1.5px solid var(--coral-rec);
+      color: #8B2B26;
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+
+    .gate-submit-btn {
+      width: 100%;
+      min-height: 56px;
+      border-radius: 999px;
+      border: 2.5px solid rgba(93, 72, 56, 0.14);
+      background: var(--step-3);
+      color: var(--ink-brown);
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.14s ease, filter 0.15s ease;
+    }
+
+    .gate-submit-btn:hover { filter: brightness(0.97); }
+    .gate-submit-btn:active { transform: scale(0.97); }
+
+    .gate-footer-link {
+      margin-top: 12px;
+      padding: 10px 16px;
+      min-height: 46px;
+      border: none;
+      background: transparent;
+      color: rgba(133, 111, 94, 0.65);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      border-radius: 12px;
+      transition: color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .gate-footer-link:hover {
+      color: var(--ink-brown);
+      background: rgba(93, 72, 56, 0.05);
+    }
+
+    /* ============================================================
+       3. 主版面（訓練模式 #app-view 與後台 #admin-view）
        ============================================================ */
     .app-shell {
       max-width: 1240px;
@@ -93,6 +246,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .brand-icon {
@@ -115,6 +269,14 @@
       line-height: 1.2;
     }
 
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
     .theme-badge {
       display: inline-flex;
       align-items: center;
@@ -122,9 +284,27 @@
       border: 1.5px solid var(--step-1);
       color: var(--ink-brown);
       border-radius: 999px;
-      padding: 3px 10px;
+      padding: 2px 10px;
       font-size: 12px;
       font-weight: 800;
+    }
+
+    .user-code-badge {
+      display: inline-flex;
+      align-items: center;
+      background: var(--ok-bg);
+      border: 1.5px solid var(--step-3);
+      color: #2B7A52;
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .user-code-badge.is-preview {
+      background: rgba(220, 200, 238, 0.35);
+      border-color: var(--lavender);
+      color: var(--ink-brown);
     }
 
     .header-controls {
@@ -190,6 +370,7 @@
     .header-tool-btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
       min-height: 52px;
       padding: 0 15px;
@@ -205,8 +386,11 @@
 
     .header-tool-btn:hover { background: #F5EFE2; }
     .header-tool-btn:active { transform: scale(0.95); }
+    .header-tool-btn.is-accent { background: var(--step-2); }
+    .header-tool-btn.is-mint { background: var(--step-3); }
+    .header-tool-btn.is-soft-danger { background: #FFF5F4; border-color: rgba(230, 109, 103, 0.35); color: #8B2B26; }
 
-    /* 僅在「家長指引」開啟時顯示的成人列 */
+    /* 僅在「家長指引」開啟時顯示的成人列（已移除換圖與圖片狀態） */
     .adult-subbar {
       background: rgba(220, 200, 238, 0.26);
       border: 2px solid rgba(176, 146, 204, 0.4);
@@ -219,17 +403,22 @@
       gap: 10px;
     }
 
-    .adult-subbar.is-hidden { display: none; }
+    .adult-hint-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin: 0;
+    }
 
     .status-chip {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 6px 12px;
+      padding: 8px 14px;
       border-radius: 999px;
       background: #FFFFFF;
       border: 1.5px solid var(--border-soft);
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 800;
       color: var(--ink-brown);
     }
@@ -256,8 +445,6 @@
       gap: clamp(10px, 2vw, 22px);
       box-shadow: var(--shadow-soft);
     }
-
-    .connective-strip.is-hidden { display: none; }
 
     .connective-pill {
       display: inline-flex;
@@ -294,7 +481,7 @@
     }
 
     /* ============================================================
-       3. 四格排序區與錄音列
+       4. 四格排序區與錄音列
        ============================================================ */
     .main-stage {
       flex: 1;
@@ -416,7 +603,6 @@
       80% { transform: translateX(5px) rotate(0.5deg); }
     }
 
-    /* 外置編號圓標（位於插槽外角，不遮擋插畫） */
     .slot-num {
       position: absolute;
       top: -11px;
@@ -553,7 +739,6 @@
       background: #FFFFFF !important;
     }
 
-    /* 外角低調放大鏡按鈕（絕不遮擋小狗或小朋友） */
     .zoom-btn {
       position: absolute;
       right: 4px;
@@ -625,7 +810,6 @@
 
     .rec-timer { font-variant-numeric: tabular-nums; }
 
-    /* 家長引導提問句 */
     .parent-guide-card {
       width: 100%;
       margin: 0;
@@ -639,8 +823,6 @@
       text-align: center;
     }
 
-    .parent-guide-card.is-hidden { display: none; }
-
     .parent-guide-card strong {
       font-weight: 900;
       text-decoration: underline;
@@ -650,7 +832,7 @@
     }
 
     /* ============================================================
-       4. 主要操作按鈕列
+       5. 主要操作按鈕列與托盤
        ============================================================ */
     .action-bar {
       display: flex;
@@ -697,9 +879,6 @@
 
     .btn-shuffle { background: #FFFFFF; min-width: 136px; font-size: 15.5px; }
 
-    /* ============================================================
-       5. 下方隨機圖卡托盤
-       ============================================================ */
     .tray-section {
       background: rgba(255, 255, 255, 0.86);
       border: 2.5px dashed var(--step-1);
@@ -748,14 +927,424 @@
     }
 
     /* ============================================================
-       6. Toast、純淨放大鏡 Lightbox、換圖／匯出單檔版 Modal
+       6. 管理員專用後台（#admin-view）
+       ============================================================ */
+    .admin-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 6px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .admin-tab-btn {
+      flex: 1 1 160px;
+      min-height: 48px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      background: transparent;
+      color: var(--ink-soft);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .admin-tab-btn:hover { background: var(--bg-cream); color: var(--ink-brown); }
+    .admin-tab-btn.is-active {
+      background: var(--step-2);
+      border-color: rgba(93, 72, 56, 0.16);
+      color: var(--ink-brown);
+      box-shadow: 0 2px 8px rgba(93, 72, 56, 0.08);
+    }
+
+    .admin-panel {
+      background: rgba(255, 255, 255, 0.96);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-soft);
+      padding: clamp(14px, 2vw, 24px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .admin-section-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--ink-brown);
+    }
+
+    .admin-desc {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      line-height: 1.5;
+    }
+
+    .upload-banner {
+      background: var(--bg-cream);
+      border: 2px dashed var(--step-1);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .upload-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .upload-item {
+      background: var(--bg-cream);
+      border: 2px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .upload-thumb {
+      width: 136px;
+      height: 136px;
+      border-radius: 16px;
+      border: 2px solid var(--border-soft);
+      overflow: hidden;
+      background: #FFFFFF;
+      padding: 4px;
+    }
+
+    .upload-thumb img, .upload-thumb svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .src-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--ok-bg);
+      color: #2B7A52;
+    }
+
+    .src-tag.is-svg {
+      background: var(--warn-bg);
+      color: #A25C1A;
+    }
+
+    .admin-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 46px;
+      padding: 0 16px;
+      border-radius: 14px;
+      background: #FFFFFF;
+      border: 2px solid var(--border-soft);
+      color: var(--ink-brown);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.15s ease;
+    }
+
+    .admin-btn:hover { filter: brightness(0.97); }
+    .admin-btn:active { transform: scale(0.96); }
+    .admin-btn.sky { background: #EBF5FC; border-color: var(--step-1); }
+    .admin-btn.yellow { background: var(--step-2); border-color: rgba(93, 72, 56, 0.22); }
+    .admin-btn.mint { background: var(--step-3); border-color: var(--ok-green); }
+    .admin-btn.warn { background: var(--warn-bg); border-color: var(--warn-amber); }
+    .admin-btn.danger { background: #FFF0EF; border-color: var(--coral-rec); color: #8B2B26; }
+    .admin-btn.danger-solid { background: var(--coral-rec); border-color: var(--coral-rec); color: #FFFFFF; }
+    .admin-btn.lg { width: 100%; min-height: 54px; font-size: 16px; border-radius: 18px; }
+
+    /* 代號管理 */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--bg-cream);
+      border: 2px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--ink-brown);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink-soft);
+      margin-top: 2px;
+    }
+
+    .form-box {
+      background: var(--bg-cream);
+      border: 2px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .field {
+      flex: 1 1 180px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-soft);
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 14px;
+      border: 2px solid var(--border-soft);
+      background: #FFFFFF;
+      color: var(--ink-brown);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 6px 14px;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--step-1);
+      box-shadow: 0 0 0 3px rgba(168, 213, 238, 0.35);
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      min-height: 46px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 2px solid var(--border-soft);
+      background: #FFFFFF;
+      color: var(--ink-soft);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .filter-pill.is-active {
+      background: var(--step-1);
+      border-color: rgba(93, 72, 56, 0.2);
+      color: var(--ink-brown);
+    }
+
+    .codes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .code-card {
+      background: #FFFFFF;
+      border: 2px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .code-card.is-disabled {
+      background: #FAF8F5;
+      opacity: 0.78;
+    }
+
+    .code-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1 1 240px;
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .code-str {
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: var(--ink-brown);
+    }
+
+    .copy-mini-btn {
+      min-height: 36px;
+      min-width: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-cream);
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .copy-mini-btn:hover { color: var(--ink-brown); background: #F5EFE2; }
+
+    .state-pill {
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--ok-bg);
+      color: #2B7A52;
+    }
+
+    .state-pill.off {
+      background: #EFECE8;
+      color: var(--ink-soft);
+    }
+
+    .code-meta {
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .code-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .inline-edit-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+      align-items: center;
+    }
+
+    /* 密碼與紀錄 */
+    .pw-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pw-wrap .text-input { padding-right: 48px; }
+
+    .pw-eye-btn {
+      position: absolute;
+      right: 4px;
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+    }
+
+    .notice-box {
+      background: #EBF5FC;
+      border: 2px solid var(--step-1);
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink-brown);
+    }
+
+    .logs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .log-row {
+      background: var(--bg-cream);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .log-time { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+    .log-code { font-weight: 900; color: var(--ink-brown); }
+
+    /* ============================================================
+       7. Toast、Modal、放大鏡 Lightbox、紙屑
        ============================================================ */
     .toast-container {
       position: fixed;
       top: 14px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 2000;
+      z-index: 2200;
       width: min(92vw, 480px);
       display: flex;
       flex-direction: column;
@@ -801,14 +1390,14 @@
 
     .modal-panel {
       position: relative;
-      width: min(95vw, 720px);
+      width: min(95vw, 460px);
       max-height: 92dvh;
       overflow-y: auto;
       background: var(--bg-cream);
       border: 3px solid var(--border-soft);
       border-radius: 28px;
       box-shadow: var(--shadow-lift);
-      padding: 22px;
+      padding: 24px 22px;
     }
 
     .modal-close {
@@ -829,7 +1418,6 @@
       justify-content: center;
     }
 
-    /* 放大鏡 Lightbox */
     .lightbox-stage {
       position: relative;
       width: min(82vw, 480px);
@@ -888,106 +1476,6 @@
       border-color: var(--ink-brown);
     }
 
-    /* 成人換圖／匯出 Modal */
-    .upload-banner {
-      background: #FFFFFF;
-      border: 2px solid var(--border-soft);
-      border-radius: 18px;
-      padding: 12px 14px;
-      margin: 12px 0;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .upload-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin: 14px 0;
-    }
-
-    .upload-item {
-      background: #FFFFFF;
-      border: 2px solid var(--border-soft);
-      border-radius: 18px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      text-align: center;
-    }
-
-    .upload-thumb {
-      width: 112px;
-      height: 112px;
-      border-radius: 14px;
-      border: 1.5px solid var(--border-soft);
-      overflow: hidden;
-      background: #FFFFFF;
-      padding: 4px;
-    }
-
-    .upload-thumb img, .upload-thumb svg {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-    }
-
-    .src-tag {
-      display: inline-block;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 800;
-      background: var(--ok-bg);
-      color: #2B7A52;
-    }
-
-    .src-tag.is-svg {
-      background: var(--warn-bg);
-      color: #A25C1A;
-    }
-
-    .upload-btn-sm {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 40px;
-      padding: 0 13px;
-      border-radius: 12px;
-      background: #EBF5FC;
-      border: 1.5px solid var(--step-1);
-      color: var(--ink-brown);
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .export-btn-lg {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-      min-height: 54px;
-      padding: 0 20px;
-      border-radius: 18px;
-      border: 2.5px solid var(--ok-green);
-      background: var(--step-3);
-      color: var(--ink-brown);
-      font-size: 16px;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: var(--shadow-card);
-    }
-
-    .export-btn-lg:active { transform: scale(0.98); }
-
     @keyframes confettiFall {
       0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
       100% { transform: translateY(102vh) rotate(680deg); opacity: 0.72; }
@@ -1001,7 +1489,6 @@
       animation: confettiFall linear forwards;
     }
 
-    /* 手機 / 窄螢幕直向 */
     @media (max-width: 720px) {
       .slots-grid, .card-tray {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1017,8 +1504,56 @@
   <!-- 非阻斷式 Toast 提示 -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-  <div class="app-shell">
-    <!-- 1. 頂部標題與工具列 -->
+  <!-- ============================================================
+       視圖 A：登入／入口頁（#gate-view，預設顯示）
+       ============================================================ -->
+  <section id="gate-view" class="gate-shell" aria-label="訓練代號登入">
+    <div class="gate-card">
+      <div class="gate-icon" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="58" height="58">
+          <path d="M10 17 C6 18 5 26 8 29 C10 31 13 28 13 23 Z" fill="#D5AB73" stroke="#5D4838" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M30 17 C34 18 35 26 32 29 C30 31 27 28 27 23 Z" fill="#D5AB73" stroke="#5D4838" stroke-width="2.2" stroke-linejoin="round"/>
+          <ellipse cx="20" cy="21" rx="11" ry="9.5" fill="#E7C595" stroke="#5D4838" stroke-width="2.2"/>
+          <path d="M13 19.5 Q15.5 16.5 18 19.5" fill="none" stroke="#5D4838" stroke-width="2" stroke-linecap="round"/>
+          <path d="M22 19.5 Q24.5 16.5 27 19.5" fill="none" stroke="#5D4838" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="20" cy="23" rx="2.4" ry="1.7" fill="#4F3A2B"/>
+          <path d="M17.2 25.5 Q20 28 22.8 25.5" fill="none" stroke="#5D4838" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="gate-title">小小故事排序王</h1>
+        <div style="margin-top:6px;">
+          <span class="theme-badge" style="font-size:13px; padding:4px 14px;">幫小狗沖涼</span>
+        </div>
+      </div>
+
+      <form id="gate-form" class="gate-form" novalidate>
+        <label for="input-user-code" class="gate-label">請輸入訓練代號</label>
+        <input
+          id="input-user-code"
+          type="text"
+          class="code-input"
+          placeholder="例如：ST001"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          maxlength="24"
+        />
+        <p id="gate-error" class="gate-error is-hidden" role="alert"></p>
+        <button id="btn-user-login" type="submit" class="gate-submit-btn">開始訓練</button>
+      </form>
+
+      <button id="btn-open-admin-login" type="button" class="gate-footer-link">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>管理員後台登入</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       視圖 B：訓練模式（#app-view，嚴格禁止換圖與匯出）
+       ============================================================ -->
+  <div id="app-view" class="app-shell is-hidden">
     <header class="app-header">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
@@ -1034,43 +1569,38 @@
         </div>
         <div>
           <h1 class="brand-title">小小故事排序王</h1>
-          <span class="theme-badge">幫小狗沖涼</span>
+          <div class="badge-row">
+            <span class="theme-badge">幫小狗沖涼</span>
+            <span id="active-user-badge" class="user-code-badge">代號：ST001</span>
+          </div>
         </div>
       </div>
 
       <div class="header-controls">
-        <!-- 連接詞提示開關（預設 OFF） -->
         <label class="switch-pill">
           <span>連接詞提示</span>
           <input type="checkbox" id="toggle-connectives" />
           <span class="switch-track sky"><span class="switch-thumb"></span></span>
         </label>
 
-        <!-- 家長指引開關（預設 OFF，保持幼兒純淨視覺模式） -->
         <label class="switch-pill">
           <span>家長指引</span>
           <input type="checkbox" id="toggle-guide" />
           <span class="switch-track lav"><span class="switch-thumb"></span></span>
         </label>
+
+        <button id="btn-exit-app" type="button" class="header-tool-btn">離開</button>
       </div>
     </header>
 
-    <!-- 成人模式附加列（僅於「家長指引」開啟時顯示） -->
+    <!-- 家長指引附加列（僅保留鎖定第一步，嚴禁換圖與匯出入口） -->
     <div id="adult-subbar" class="adult-subbar is-hidden">
-      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
-        <label class="switch-pill" style="min-height:44px;">
-          <span>鎖定第一步</span>
-          <input type="checkbox" id="toggle-lock-first" />
-          <span class="switch-track mint"><span class="switch-thumb"></span></span>
-        </label>
-        <div id="img-status-chip" class="status-chip">
-          <span id="img-status-dot" class="status-dot"></span>
-          <span id="img-status-text">檢查圖片中…</span>
-        </div>
-      </div>
-      <button id="btn-open-manager" type="button" class="header-tool-btn" style="min-height:44px; background:var(--step-2);">
-        <span>換圖／匯出單檔版</span>
-      </button>
+      <label class="switch-pill" style="min-height:46px;">
+        <span>鎖定第一步</span>
+        <input type="checkbox" id="toggle-lock-first" />
+        <span class="switch-track mint"><span class="switch-thumb"></span></span>
+      </label>
+      <p class="adult-hint-text">已開啟家長引導提問句（插畫更換僅限管理員後台）</p>
     </div>
 
     <!-- 連接詞提示橫條（預設收起） -->
@@ -1081,13 +1611,11 @@
       <button type="button" class="connective-pill" data-step="3">最後</button>
     </nav>
 
-    <!-- 2. 核心四格排序舞台 -->
     <main class="main-stage">
       <section aria-label="故事步驟排序格">
         <div id="slots-grid" class="slots-grid"></div>
       </section>
 
-      <!-- 3. 操作按鈕列 -->
       <section class="action-bar">
         <button id="btn-check" type="button" class="btn-primary btn-check">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
@@ -1105,7 +1633,6 @@
         </button>
       </section>
 
-      <!-- 4. 下方隨機圖卡托盤 -->
       <section id="tray-section" class="tray-section" aria-label="圖卡托盤">
         <p class="tray-hint">拖曳圖卡到上面，或者先輕點圖卡、再輕點格仔；雙擊圖卡或按右下角放大鏡可睇清細節。</p>
         <div id="card-tray" class="card-tray"></div>
@@ -1113,7 +1640,210 @@
     </main>
   </div>
 
-  <!-- 純淨大圖檢視 & 互動放大鏡 Lightbox -->
+  <!-- ============================================================
+       視圖 C：管理員專用後台（#admin-view）
+       ============================================================ -->
+  <div id="admin-view" class="app-shell is-hidden">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="32" height="32">
+            <path d="M10 17 C6 18 5 26 8 29 C10 31 13 28 13 23 Z" fill="#D5AB73" stroke="#5D4838" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M30 17 C34 18 35 26 32 29 C30 31 27 28 27 23 Z" fill="#D5AB73" stroke="#5D4838" stroke-width="2.2" stroke-linejoin="round"/>
+            <ellipse cx="20" cy="21" rx="11" ry="9.5" fill="#E7C595" stroke="#5D4838" stroke-width="2.2"/>
+            <path d="M13 19.5 Q15.5 16.5 18 19.5" fill="none" stroke="#5D4838" stroke-width="2" stroke-linecap="round"/>
+            <path d="M22 19.5 Q24.5 16.5 27 19.5" fill="none" stroke="#5D4838" stroke-width="2" stroke-linecap="round"/>
+            <ellipse cx="20" cy="23" rx="2.4" ry="1.7" fill="#4F3A2B"/>
+            <path d="M17.2 25.5 Q20 28 22.8 25.5" fill="none" stroke="#5D4838" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">管理員後台</h1>
+          <div class="badge-row">
+            <span class="user-code-badge">管理員已登入</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button id="btn-admin-preview" type="button" class="header-tool-btn is-mint">測試訓練模式</button>
+        <button id="btn-admin-logout" type="button" class="header-tool-btn is-soft-danger">登出後台</button>
+      </div>
+    </header>
+
+    <nav class="admin-tabs" aria-label="後台功能分頁">
+      <button type="button" class="admin-tab-btn is-active" data-tab="images">插畫管理與匯出</button>
+      <button type="button" class="admin-tab-btn" data-tab="codes">使用者代號管理</button>
+      <button type="button" class="admin-tab-btn" data-tab="security">安全設定與紀錄</button>
+    </nav>
+
+    <!-- 分頁 1：插畫管理與匯出 -->
+    <section id="tab-images" class="admin-panel">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <div>
+          <h2 class="admin-section-title">插畫管理與匯出</h2>
+          <p class="admin-desc">可將 4 張 JPEG 原圖放在與 <code>index.html</code> 同一資料夾，或在此一次匯入並壓縮存至本機 IndexedDB（最大邊 960px）。</p>
+        </div>
+        <div id="admin-img-status-chip" class="status-chip">
+          <span id="admin-img-status-dot" class="status-dot"></span>
+          <span id="admin-img-status-text">檢查圖片中…</span>
+        </div>
+      </div>
+
+      <div class="upload-banner">
+        <div style="font-size:14px; font-weight:800;">
+          一次過匯入 4 張原圖（自動對應 <code>(3)→2</code>、<code>(1)→3</code>、<code>(2)→4</code>）
+        </div>
+        <label class="admin-btn yellow">
+          一次揀選 4 張原圖
+          <input id="input-batch-upload" type="file" multiple accept="image/*" style="display:none;" />
+        </label>
+      </div>
+
+      <div id="manager-grid" class="upload-grid"></div>
+
+      <div style="display:flex; flex-direction:column; gap:10px; margin-top:6px;">
+        <button id="btn-export-full" type="button" class="admin-btn mint lg">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>一鍵匯出內嵌圖片版 index.html（含圖片與設定）</span>
+        </button>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between;">
+          <button id="btn-export-config" type="button" class="admin-btn sky" style="flex:1 1 240px;">僅匯出設定版 index.html（含代號與密碼）</button>
+          <button id="btn-reset-all-imgs" type="button" class="admin-btn warn">全部插畫還原預設</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁 2：使用者代號管理 -->
+    <section id="tab-codes" class="admin-panel is-hidden">
+      <div>
+        <h2 class="admin-section-title">使用者代號管理</h2>
+        <p class="admin-desc">為不同學員建立專屬訓練代號，可隨時停用、編輯備註或刪除。更改後記得匯出 <code>index.html</code> 以帶到其他裝置。</p>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div id="stat-total" class="stat-num">0</div>
+          <div class="stat-label">總代號數</div>
+        </div>
+        <div class="stat-card">
+          <div id="stat-enabled" class="stat-num" style="color:var(--ok-green);">0</div>
+          <div class="stat-label">啟用中</div>
+        </div>
+        <div class="stat-card">
+          <div id="stat-disabled" class="stat-num" style="color:var(--ink-soft);">0</div>
+          <div class="stat-label">已停用</div>
+        </div>
+      </div>
+
+      <form id="form-add-code" class="form-box" novalidate>
+        <div style="font-size:15px; font-weight:900;">新增訓練代號</div>
+        <div class="form-row">
+          <div class="field" style="flex:1 1 180px;">
+            <label for="input-new-code">代號（A-Z、0-9、-、_，2–20 字元）</label>
+            <div style="display:flex; gap:6px;">
+              <input id="input-new-code" type="text" class="text-input" placeholder="例如：ST1024" maxlength="20" autocomplete="off" />
+              <button id="btn-random-code" type="button" class="admin-btn yellow" style="white-space:nowrap;">隨機產生</button>
+            </div>
+          </div>
+          <div class="field" style="flex:1.2 1 200px;">
+            <label for="input-new-label">備註／名稱（選填）</label>
+            <input id="input-new-label" type="text" class="text-input" placeholder="例如：小寶（星期二）" maxlength="40" autocomplete="off" />
+          </div>
+          <button type="submit" class="admin-btn mint" style="min-width:120px;">新增代號</button>
+        </div>
+      </form>
+
+      <div class="filter-bar">
+        <input id="input-search-code" type="search" class="text-input" placeholder="搜尋代號或備註…" style="max-width:300px;" />
+        <div class="filter-pills">
+          <button type="button" class="filter-pill is-active" data-filter="all">全部</button>
+          <button type="button" class="filter-pill" data-filter="enabled">啟用中</button>
+          <button type="button" class="filter-pill" data-filter="disabled">已停用</button>
+        </div>
+      </div>
+
+      <div id="codes-list" class="codes-list"></div>
+    </section>
+
+    <!-- 分頁 3：安全設定與紀錄 -->
+    <section id="tab-security" class="admin-panel is-hidden">
+      <div>
+        <h2 class="admin-section-title">安全設定與紀錄</h2>
+        <p class="admin-desc">管理員預設密碼為 <code>admin123</code>，建議立即更改以防誤入。</p>
+      </div>
+
+      <form id="form-change-pw" class="form-box" novalidate>
+        <div style="font-size:15px; font-weight:900;">更改管理員密碼</div>
+        <div class="form-row">
+          <div class="field">
+            <label for="input-cur-pw">目前密碼</label>
+            <input id="input-cur-pw" type="password" class="text-input" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="input-new-pw">新密碼（至少 4 字元）</label>
+            <input id="input-new-pw" type="password" class="text-input" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="input-confirm-pw">確認新密碼</label>
+            <input id="input-confirm-pw" type="password" class="text-input" autocomplete="off" />
+          </div>
+          <button type="submit" class="admin-btn mint">更新密碼</button>
+        </div>
+      </form>
+
+      <div class="notice-box">
+        <strong>離線單檔安全說明：</strong>本網頁為完全離線的單檔工具，密碼（經 SHA-256 雜湊處理）與學員代號儲存於本機瀏覽器 <code>localStorage</code> 及匯出的 HTML 檔案中，主要用於防止幼兒誤闖與方便分組管理。若更換裝置或瀏覽器，請使用「插畫管理與匯出」分頁的匯出功能帶走設定。
+      </div>
+
+      <div class="form-box">
+        <div style="font-size:15px; font-weight:900;">還原預設設定</div>
+        <p class="admin-desc" style="margin:0;">清除本機 <code>localStorage</code> 並重設為預設代號（<code>ST001</code>）與預設密碼（<code>admin123</code>）。請輸入目前管理員密碼確認：</p>
+        <div class="form-row">
+          <div class="field" style="max-width:280px;">
+            <input id="input-reset-pw" type="password" class="text-input" placeholder="輸入目前管理員密碼" autocomplete="off" />
+          </div>
+          <button id="btn-reset-config" type="button" class="admin-btn danger">還原預設設定</button>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <div style="font-size:16px; font-weight:900;">最近使用紀錄（最多保留 30 筆）</div>
+          <button id="btn-clear-logs" type="button" class="admin-btn warn" style="min-height:40px; font-size:13px;">清除紀錄</button>
+        </div>
+        <div id="logs-list" class="logs-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============================================================
+       Modal 1：管理員密碼登入（#admin-login-modal）
+       ============================================================ -->
+  <div id="admin-login-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="管理員後台登入">
+    <div class="modal-panel">
+      <button id="admin-login-close" type="button" class="modal-close" aria-label="關閉">×</button>
+      <h2 style="margin:0 0 6px; font-size:20px; font-weight:900;">管理員後台登入</h2>
+      <p style="margin:0 0 14px; font-size:13px; color:var(--ink-soft);">請輸入管理員密碼（預設為 <code>admin123</code>）。</p>
+      <form id="admin-login-form" novalidate style="display:flex; flex-direction:column; gap:12px;">
+        <div class="pw-wrap">
+          <input id="input-admin-password" type="password" class="text-input" placeholder="輸入管理員密碼" autocomplete="off" />
+          <button id="btn-toggle-pw-eye" type="button" class="pw-eye-btn" aria-label="顯示或隱藏密碼">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <p id="admin-login-error" class="gate-error is-hidden" role="alert"></p>
+        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:4px;">
+          <button id="btn-admin-login-cancel" type="button" class="admin-btn">取消</button>
+          <button type="submit" class="admin-btn mint">登入後台</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       Modal 2：純淨大圖檢視 & 2.2x 互動放大鏡（#lightbox-modal）
+       ============================================================ -->
   <div id="lightbox-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="放大檢視插畫">
     <div class="modal-panel" style="width:min(94vw, 560px); text-align:center;">
       <button id="lightbox-close" type="button" class="modal-close" aria-label="關閉">×</button>
@@ -1128,51 +1858,111 @@
     </div>
   </div>
 
-  <!-- 成人「換圖／匯出單檔版」Modal -->
-  <div id="manager-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="換圖與匯出單檔版">
-    <div class="modal-panel">
-      <button id="manager-close" type="button" class="modal-close" aria-label="關閉">×</button>
-      <h2 style="margin:0 0 4px; font-size:20px; font-weight:900;">換圖／匯出單檔版</h2>
-      <p style="margin:0; font-size:13px; color:var(--ink-soft);">
-        請將 4 張 JPEG 原圖放在與 <code>index.html</code> 同一資料夾，或一次揀選 4 張原圖嵌入至 IndexedDB（自動壓縮至 960px 以便 iPad 流暢運行）。
-      </p>
-
-      <div class="upload-banner">
-        <div style="font-size:13.5px; font-weight:800;">
-          一次過匯入 4 張原圖（自動對應 <code>(3)→2</code>、<code>(1)→3</code>、<code>(2)→4</code>）
-        </div>
-        <label class="upload-btn-sm" style="background:var(--step-2); border-color:var(--ink-brown);">
-          一次揀選 4 張原圖
-          <input id="input-batch-upload" type="file" multiple accept="image/*" style="display:none;" />
-        </label>
-      </div>
-
-      <div id="manager-grid" class="upload-grid"></div>
-
-      <div style="margin-top:14px; display:flex; flex-direction:column; gap:10px;">
-        <button id="btn-export-html" type="button" class="export-btn-lg">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>一鍵匯出內嵌圖片版 index.html</span>
-        </button>
-        <div style="display:flex; justify-content:flex-end; gap:8px;">
-          <button id="btn-reset-all-imgs" type="button" class="upload-btn-sm" style="background:#FFF5E9; border-color:var(--warn-amber);">全部還原預設</button>
-          <button id="btn-manager-done" type="button" class="upload-btn-sm" style="background:#EEF9F2; border-color:var(--ok-green);">完成</button>
-        </div>
+  <!-- ============================================================
+       Modal 3：通用自訂確認對話框（取代原生 confirm()）
+       ============================================================ -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="確認操作">
+    <div class="modal-panel" style="width:min(92vw, 420px); text-align:center;">
+      <h2 id="confirm-title" style="margin:0 0 10px; font-size:19px; font-weight:900;">請確認</h2>
+      <p id="confirm-message" style="margin:0 0 18px; font-size:14.5px; color:var(--ink-soft); line-height:1.5;"></p>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button id="confirm-cancel-btn" type="button" class="admin-btn" style="min-width:110px;">取消</button>
+        <button id="confirm-ok-btn" type="button" class="admin-btn danger-solid" style="min-width:110px;">確定</button>
       </div>
     </div>
   </div>
 
   <script>
     // ============================================================
-    // 頂層內嵌圖片常數（匯出單檔版時會自動序列化為 Base64 Data URL）
+    // 頂層內嵌常數（匯出單檔版時會自動序列化替換）
     // ============================================================
     const EMBEDDED_IMAGES = [null, null, null, null];
+    const EMBEDDED_CONFIG = null;
 
     (function () {
       'use strict';
 
       // ============================================================
-      // 一、4 個步驟設定（精確對應正確故事順序 1 → 2 → 3 → 4）
+      // 一、純 JS SHA-256 雜湊函式（不依賴 crypto.subtle，支援 file://）
+      // ============================================================
+      function sha256(ascii) {
+        function rightRotate(value, amount) {
+          return (value >>> amount) | (value << (32 - amount));
+        }
+        const mathPow = Math.pow;
+        const maxWord = mathPow(2, 32);
+        const lengthProperty = 'length';
+        let i, j;
+        let result = '';
+
+        const words = [];
+        const utf8 = unescape(encodeURIComponent(ascii));
+        const asciiBitLength = utf8[lengthProperty] * 8;
+
+        const hash = sha256.h = sha256.h || [];
+        const k = sha256.k = sha256.k || [];
+        let primeCounter = k[lengthProperty];
+
+        const isComposite = {};
+        for (let candidate = 2; primeCounter < 64; candidate++) {
+          if (!isComposite[candidate]) {
+            for (i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+            hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+            k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+          }
+        }
+
+        const padded = utf8 + '\x80';
+        const padLen = padded[lengthProperty];
+        const totalBytes = padLen + ((64 - ((padLen + 8) % 64)) % 64);
+        for (i = 0; i < totalBytes; i++) {
+          const ch = i < padLen ? padded.charCodeAt(i) : 0;
+          words[i >> 2] = (words[i >> 2] || 0) | (ch << ((3 - (i % 4)) * 8));
+        }
+        words[words[lengthProperty]] = ((asciiBitLength / maxWord) | 0);
+        words[words[lengthProperty]] = (asciiBitLength);
+
+        const h = hash.slice(0);
+        for (j = 0; j < words[lengthProperty];) {
+          const w = words.slice(j, j += 16);
+          const oldHash = h.slice(0);
+          for (i = 0; i < 64; i++) {
+            const w15 = w[i - 15], w2 = w[i - 2];
+            const a = h[0], e = h[4];
+            const temp1 = h[7]
+              + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+              + ((e & h[5]) ^ ((~e) & h[6]))
+              + k[i]
+              + (w[i] = (i < 16) ? w[i] : (
+                w[i - 16]
+                + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+                + w[i - 7]
+                + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+              ) | 0);
+            const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+              + ((a & h[1]) ^ (a & h[2]) ^ (h[1] & h[2]));
+            h.unshift((temp1 + temp2) | 0);
+            h[4] = (h[4] + temp1) | 0;
+            h.pop();
+          }
+          for (i = 0; i < 8; i++) h[i] = (h[i] + oldHash[i]) | 0;
+        }
+
+        for (i = 0; i < 8; i++) {
+          for (j = 3; j + 1; j--) {
+            const b = (h[i] >> (j * 8)) & 255;
+            result += ((b < 16) ? '0' : '') + b.toString(16);
+          }
+        }
+        return result;
+      }
+
+      const DEFAULT_ADMIN_HASH = sha256('admin123');
+      const LS_CONFIG_KEY = 'puppy_bath_admin_config_v1';
+      const SS_SESSION_KEY = 'puppy_bath_session_v1';
+
+      // ============================================================
+      // 二、4 個步驟設定（精確對應正確故事順序 1 → 2 → 3 → 4）
       // ============================================================
       const STEPS = [
         {
@@ -1210,11 +2000,13 @@
       ];
 
       // ============================================================
-      // 二、備用 Irasutoya 風格 SVG（零文字、死物嚴禁表情）
+      // 三、備用 Irasutoya 風格 SVG（零文字、死物嚴禁表情、唯一漸層 ID）
       // ============================================================
       const STROKE = '#5D4838';
+      let svgUid = 0;
 
-      function svgBase(uid, content) {
+      function svgBase(cardId, content) {
+        const uid = `${cardId}-${++svgUid}`;
         return `<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="幫小狗沖涼步驟插畫">
           <rect width="400" height="400" fill="#FFFFFF"/>
           <defs>
@@ -1307,32 +2099,38 @@
         </g>`;
       }
 
-      const FALLBACK_SVGS = [
-        svgBase('s1', `${svgTubBack()}${svgPuppy(false)}${svgTubFront()}${svgBoyBase('shower')}
-          <g stroke="#86C1EB" stroke-width="3.2" stroke-linecap="round">
-            <line x1="186" y1="188" x2="148" y2="212"/><line x1="192" y1="194" x2="158" y2="218"/><line x1="182" y1="184" x2="140" y2="205"/>
-          </g>${svgBottle()}`),
-        svgBase('s2', `${svgTubBack()}
-          <g fill="#FFFFFF" stroke="${STROKE}" stroke-width="2.4"><circle cx="92" cy="252" r="18"/><circle cx="124" cy="248" r="20"/><circle cx="164" cy="250" r="20"/><circle cx="198" cy="252" r="18"/></g>
-          ${svgPuppy(false)}
-          <g fill="#FFFFFF" stroke="${STROKE}" stroke-width="2.4"><circle cx="132" cy="180" r="13"/><circle cx="152" cy="176" r="13"/><circle cx="144" cy="170" r="13"/></g>
-          ${svgTubFront()}${svgBoyBase('sponge')}${svgBottle()}`),
-        svgBase('s3', `${svgTubBack()}
-          <g fill="#FFFFFF" stroke="${STROKE}" stroke-width="2.4"><circle cx="88" cy="252" r="19"/><circle cx="120" cy="246" r="21"/><circle cx="162" cy="248" r="20"/><circle cx="198" cy="252" r="18"/></g>
-          ${svgPuppy(false)}${svgTubFront()}${svgBoyBase('shower')}
-          <g stroke="#86C1EB" stroke-width="3.2" stroke-linecap="round"><line x1="186" y1="188" x2="148" y2="212"/><line x1="192" y1="194" x2="158" y2="218"/></g>
-          ${svgBottle()}
-          <g transform="translate(306,320) rotate(-8)" stroke="${STROKE}"><rect x="-24" y="-12" width="48" height="22" rx="8" fill="#FCE398" stroke-width="2.8"/></g>`),
-        svgBase('s4', `
+      function buildFallbackSvg(cardId) {
+        if (cardId === 1) {
+          return svgBase(1, `${svgTubBack()}${svgPuppy(false)}${svgTubFront()}${svgBoyBase('shower')}
+            <g stroke="#86C1EB" stroke-width="3.2" stroke-linecap="round">
+              <line x1="186" y1="188" x2="148" y2="212"/><line x1="192" y1="194" x2="158" y2="218"/><line x1="182" y1="184" x2="140" y2="205"/>
+            </g>${svgBottle()}`);
+        }
+        if (cardId === 2) {
+          return svgBase(2, `${svgTubBack()}
+            <g fill="#FFFFFF" stroke="${STROKE}" stroke-width="2.4"><circle cx="92" cy="252" r="18"/><circle cx="124" cy="248" r="20"/><circle cx="164" cy="250" r="20"/><circle cx="198" cy="252" r="18"/></g>
+            ${svgPuppy(false)}
+            <g fill="#FFFFFF" stroke="${STROKE}" stroke-width="2.4"><circle cx="132" cy="180" r="13"/><circle cx="152" cy="176" r="13"/><circle cx="144" cy="170" r="13"/></g>
+            ${svgTubFront()}${svgBoyBase('sponge')}${svgBottle()}`);
+        }
+        if (cardId === 3) {
+          return svgBase(3, `${svgTubBack()}
+            <g fill="#FFFFFF" stroke="${STROKE}" stroke-width="2.4"><circle cx="88" cy="252" r="19"/><circle cx="120" cy="246" r="21"/><circle cx="162" cy="248" r="20"/><circle cx="198" cy="252" r="18"/></g>
+            ${svgPuppy(false)}${svgTubFront()}${svgBoyBase('shower')}
+            <g stroke="#86C1EB" stroke-width="3.2" stroke-linecap="round"><line x1="186" y1="188" x2="148" y2="212"/><line x1="192" y1="194" x2="158" y2="218"/></g>
+            ${svgBottle()}
+            <g transform="translate(306,320) rotate(-8)" stroke="${STROKE}"><rect x="-24" y="-12" width="48" height="22" rx="8" fill="#FCE398" stroke-width="2.8"/></g>`);
+        }
+        return svgBase(4, `
           <path d="M52 292 C48 276 72 264 116 262 C164 260 202 254 224 260 C236 266 238 286 226 304 C208 328 158 334 112 330 C72 326 56 312 52 292 Z" fill="#F9CBB9" stroke="${STROKE}" stroke-width="3.2"/>
           ${svgPuppy(true)}${svgBoyBase('dryer')}
           <g fill="none" stroke="#C7B29F" stroke-width="2.8" stroke-linecap="round">
             <path d="M174 186 C158 190 144 186 136 176"/><path d="M176 196 C156 202 140 198 130 190"/>
-          </g>`),
-      ];
+          </g>`);
+      }
 
       // ============================================================
-      // 三、IndexedDB 資料庫（puppy_bath_img_db）儲存高畫質圖片
+      // 四、IndexedDB（puppy_bath_img_db）與設定檔管理
       // ============================================================
       const IDB_NAME = 'puppy_bath_img_db';
       const IDB_STORE = 'images';
@@ -1361,9 +2159,7 @@
             req.onsuccess = () => resolve(req.result || null);
             req.onerror = () => resolve(null);
           });
-        } catch (_) {
-          return null;
-        }
+        } catch (_) { return null; }
       }
 
       async function idbSetImage(stepId, dataUrl) {
@@ -1374,18 +2170,6 @@
             const req = tx.objectStore(IDB_STORE).put(dataUrl, String(stepId));
             req.onsuccess = () => resolve();
             req.onerror = () => reject(req.error);
-          });
-        } catch (_) {}
-      }
-
-      async function idbClearAllImages() {
-        try {
-          const db = await openImageDB();
-          await new Promise((resolve) => {
-            const tx = db.transaction(IDB_STORE, 'readwrite');
-            const req = tx.objectStore(IDB_STORE).clear();
-            req.onsuccess = () => resolve();
-            req.onerror = () => resolve();
           });
         } catch (_) {}
       }
@@ -1402,11 +2186,102 @@
         } catch (_) {}
       }
 
+      async function idbClearAllImages() {
+        try {
+          const db = await openImageDB();
+          await new Promise((resolve) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            const req = tx.objectStore(IDB_STORE).clear();
+            req.onsuccess = () => resolve();
+            req.onerror = () => resolve();
+          });
+        } catch (_) {}
+      }
+
+      function createDefaultConfig() {
+        return {
+          adminPasswordHash: DEFAULT_ADMIN_HASH,
+          codes: [
+            {
+              code: 'ST001',
+              label: '預設測試學員',
+              enabled: true,
+              createdAt: new Date().toISOString(),
+              loginCount: 0,
+              lastLoginAt: null,
+            },
+          ],
+          logs: [],
+        };
+      }
+
+      function loadConfig() {
+        try {
+          const raw = localStorage.getItem(LS_CONFIG_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.adminPasswordHash && Array.isArray(parsed.codes)) {
+              if (!Array.isArray(parsed.logs)) parsed.logs = [];
+              return parsed;
+            }
+          }
+        } catch (_) {}
+        if (EMBEDDED_CONFIG && EMBEDDED_CONFIG.adminPasswordHash && Array.isArray(EMBEDDED_CONFIG.codes)) {
+          const copy = JSON.parse(JSON.stringify(EMBEDDED_CONFIG));
+          if (!Array.isArray(copy.logs)) copy.logs = [];
+          return copy;
+        }
+        return createDefaultConfig();
+      }
+
+      function saveConfig() {
+        try {
+          localStorage.setItem(LS_CONFIG_KEY, JSON.stringify(state.config));
+        } catch (_) {
+          showToast('儲存設定至本機失敗，請檢查瀏覽器空間或隱私設定。', 'warn');
+        }
+      }
+
+      function addLog(code, eventText) {
+        if (!Array.isArray(state.config.logs)) state.config.logs = [];
+        state.config.logs.unshift({
+          time: new Date().toISOString(),
+          code: code || '-',
+          event: eventText,
+        });
+        if (state.config.logs.length > 30) state.config.logs.length = 30;
+        saveConfig();
+      }
+
+      function formatDateTime(iso) {
+        if (!iso) return '—';
+        try {
+          const d = new Date(iso);
+          const pad = (n) => (n < 10 ? '0' : '') + n;
+          return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        } catch (_) { return '—'; }
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
       // ============================================================
-      // 四、圖片解析引擎：EMBEDDED -> IndexedDB -> primary -> secondary -> SVG
+      // 五、全域狀態
       // ============================================================
       const state = {
-        resolved: [null, null, null, null], // { type: 'img'|'svg', src, source: 'embedded'|'uploaded'|'primary'|'secondary'|'svg' }
+        role: null, // null | 'user' | 'admin'
+        isPreview: false,
+        currentUser: null, // { code, label }
+        config: loadConfig(),
+        appInitialized: false,
+
+        resolved: [null, null, null, null],
         slots: [null, null, null, null],
         tray: [],
         selectedCardId: null,
@@ -1420,8 +2295,16 @@
         isPlayingStory: false,
         loupeEnabled: false,
         lightboxCardId: null,
+
+        codeFilter: 'all',
+        codeSearch: '',
+        pendingDeleteCode: null,
+        editingCode: null,
       };
 
+      // ============================================================
+      // 六、圖片解析引擎
+      // ============================================================
       function probeImage(src) {
         return new Promise((resolve) => {
           const img = new Image();
@@ -1433,38 +2316,33 @@
 
       async function resolveSingleStepImage(index) {
         const step = STEPS[index];
-        // 1. 檢查內嵌 Base64
         if (Array.isArray(EMBEDDED_IMAGES) && typeof EMBEDDED_IMAGES[index] === 'string' && EMBEDDED_IMAGES[index].startsWith('data:image/')) {
           return { type: 'img', src: EMBEDDED_IMAGES[index], source: 'embedded' };
         }
-        // 2. 檢查 IndexedDB
         const cached = await idbGetImage(step.id);
         if (cached && typeof cached === 'string' && cached.startsWith('data:image/')) {
           return { type: 'img', src: cached, source: 'uploaded' };
         }
-        // 3. 嘗試 primary 相對路徑
         if (await probeImage(step.primarySrc)) {
           return { type: 'img', src: step.primarySrc, source: 'primary' };
         }
-        // 4. 嘗試 secondary 相對路徑（無 _2）
         if (await probeImage(step.secondarySrc)) {
           return { type: 'img', src: step.secondarySrc, source: 'secondary' };
         }
-        // 5. 無縫降級至 Irasutoya 風格 SVG
-        return { type: 'svg', src: FALLBACK_SVGS[index], source: 'svg' };
+        return { type: 'svg', src: null, source: 'svg' };
       }
 
       async function resolveAllImages() {
         for (let i = 0; i < 4; i++) {
           state.resolved[i] = await resolveSingleStepImage(i);
         }
-        updateImageStatusChip();
+        updateAdminImageStatusChip();
       }
 
       function getArtworkHTML(cardId) {
         const res = state.resolved[cardId - 1];
         if (!res || res.type === 'svg') {
-          return FALLBACK_SVGS[cardId - 1];
+          return buildFallbackSvg(cardId);
         }
         return `<img src="${res.src}" alt="${STEPS[cardId - 1].label}" draggable="false" />`;
       }
@@ -1476,20 +2354,20 @@
         return '預設備用插畫';
       }
 
-      function updateImageStatusChip() {
-        const dot = document.getElementById('img-status-dot');
-        const text = document.getElementById('img-status-text');
-        const anySvg = state.resolved.some(r => !r || r.source === 'svg');
-        if (anySvg) {
+      function updateAdminImageStatusChip() {
+        const dot = document.getElementById('admin-img-status-dot');
+        const text = document.getElementById('admin-img-status-text');
+        if (!dot || !text) return;
+        const svgCount = state.resolved.filter(r => !r || r.source === 'svg').length;
+        if (svgCount > 0) {
           dot.classList.add('is-fallback');
-          text.textContent = '目前使用備用 SVG（按「換圖」可載入原圖）';
+          text.textContent = `目前有 ${svgCount} 張使用備用 SVG`;
         } else {
           dot.classList.remove('is-fallback');
           text.textContent = '已載入全部 4 張 JPEG 原圖';
         }
       }
 
-      // 圖片壓縮（Offscreen canvas，最大邊 960px，JPEG 0.86）
       function compressImageFile(file) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
@@ -1521,7 +2399,7 @@
       }
 
       // ============================================================
-      // 五、Web Audio 音效、Toast、紙屑、粵語朗讀
+      // 七、通用工具：Toast、自訂確認對話框、Web Audio、紙屑、粵語朗讀
       // ============================================================
       let audioCtx = null;
       let activeDrag = null;
@@ -1532,7 +2410,12 @@
       let recSeconds = 0;
       let activeAudioEl = null;
       let storyAbortController = null;
+      let confirmResolver = null;
+      let deleteResetTimer = null;
 
+      const gateViewEl = document.getElementById('gate-view');
+      const appViewEl = document.getElementById('app-view');
+      const adminViewEl = document.getElementById('admin-view');
       const slotsGridEl = document.getElementById('slots-grid');
       const cardTrayEl = document.getElementById('card-tray');
       const traySectionEl = document.getElementById('tray-section');
@@ -1587,6 +2470,45 @@
           el.classList.remove('is-show');
           setTimeout(() => el.remove(), 280);
         }, 3600);
+      }
+
+      function showConfirm(message, title = '請確認') {
+        return new Promise((resolve) => {
+          confirmResolver = resolve;
+          document.getElementById('confirm-title').textContent = title;
+          document.getElementById('confirm-message').textContent = message;
+          document.getElementById('confirm-modal').classList.add('is-open');
+        });
+      }
+
+      function closeConfirm(result) {
+        document.getElementById('confirm-modal').classList.remove('is-open');
+        if (confirmResolver) {
+          const fn = confirmResolver;
+          confirmResolver = null;
+          fn(result);
+        }
+      }
+
+      document.getElementById('confirm-cancel-btn').addEventListener('click', () => closeConfirm(false));
+      document.getElementById('confirm-ok-btn').addEventListener('click', () => closeConfirm(true));
+      document.getElementById('confirm-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'confirm-modal') closeConfirm(false);
+      });
+
+      function copyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (_) {}
+        ta.remove();
+        if (ok) showToast(`已複製代號：${text}`, 'success');
+        else showToast('未能自動複製，請手動選取。', 'warn');
       }
 
       function launchConfetti() {
@@ -1657,7 +2579,184 @@
       }
 
       // ============================================================
-      // 六、UI 渲染
+      // 八、視圖切換與登入驗證流程
+      // ============================================================
+      function showView(viewName) {
+        gateViewEl.classList.toggle('is-hidden', viewName !== 'gate');
+        appViewEl.classList.toggle('is-hidden', viewName !== 'app');
+        adminViewEl.classList.toggle('is-hidden', viewName !== 'admin');
+        window.scrollTo(0, 0);
+      }
+
+      function enterTrainingMode({ isPreview = false } = {}) {
+        state.isPreview = isPreview;
+        const badge = document.getElementById('active-user-badge');
+        const exitBtn = document.getElementById('btn-exit-app');
+        if (isPreview) {
+          badge.textContent = '預覽模式';
+          badge.classList.add('is-preview');
+          exitBtn.textContent = '返回後台';
+        } else {
+          badge.textContent = `代號：${state.currentUser?.code || ''}`;
+          badge.classList.remove('is-preview');
+          exitBtn.textContent = '離開';
+        }
+        if (!state.appInitialized) {
+          state.tray = shuffleOrder(!state.lockFirst);
+          state.slots = state.lockFirst ? [1, null, null, null] : [null, null, null, null];
+          state.appInitialized = true;
+        }
+        renderAll();
+        showView('app');
+      }
+
+      function enterAdminMode() {
+        if (state.role !== 'admin') return;
+        state.isPreview = false;
+        stopAllMediaAndAudio();
+        renderManagerGrid();
+        renderCodesList();
+        renderLogsList();
+        updateAdminImageStatusChip();
+        showView('admin');
+      }
+
+      function clearAllRecordings() {
+        stopAllMediaAndAudio();
+        for (let i = 0; i < 4; i++) {
+          if (state.recordings[i]?.url) URL.revokeObjectURL(state.recordings[i].url);
+          state.recordings[i] = null;
+        }
+      }
+
+      function stopAllMediaAndAudio() {
+        if (state.isPlayingStory) stopStoryPlayback();
+        if (state.recordingSlot !== null) stopRecording();
+        stopActiveAudio();
+        state.playingSlot = null;
+      }
+
+      function logoutToGate() {
+        clearAllRecordings();
+        state.role = null;
+        state.isPreview = false;
+        state.currentUser = null;
+        state.appInitialized = false;
+        state.selectedCardId = null;
+        state.checkStatus = [null, null, null, null];
+        try { sessionStorage.removeItem(SS_SESSION_KEY); } catch (_) {}
+        document.getElementById('input-user-code').value = '';
+        document.getElementById('gate-error').classList.add('is-hidden');
+        showView('gate');
+      }
+
+      // 使用者代號登入
+      const inputUserCode = document.getElementById('input-user-code');
+      const gateErrorEl = document.getElementById('gate-error');
+
+      inputUserCode.addEventListener('input', () => {
+        gateErrorEl.classList.add('is-hidden');
+      });
+
+      document.getElementById('gate-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        unlockAudio();
+        const raw = inputUserCode.value.trim().toUpperCase();
+        inputUserCode.value = raw;
+        if (!raw) {
+          gateErrorEl.textContent = '請輸入訓練代號';
+          gateErrorEl.classList.remove('is-hidden');
+          return;
+        }
+        const entry = state.config.codes.find(c => c.code.toUpperCase() === raw);
+        if (!entry) {
+          gateErrorEl.textContent = '搵唔到呢個代號，請向治療師或老師查詢';
+          gateErrorEl.classList.remove('is-hidden');
+          sfx.wrong();
+          return;
+        }
+        if (!entry.enabled) {
+          gateErrorEl.textContent = '呢個代號暫時已停用，請聯絡管理員';
+          gateErrorEl.classList.remove('is-hidden');
+          sfx.wrong();
+          return;
+        }
+        entry.loginCount = (entry.loginCount || 0) + 1;
+        entry.lastLoginAt = new Date().toISOString();
+        addLog(entry.code, '進入訓練');
+        state.role = 'user';
+        state.currentUser = { code: entry.code, label: entry.label || '' };
+        try {
+          sessionStorage.setItem(SS_SESSION_KEY, JSON.stringify({ role: 'user', code: entry.code, label: entry.label || '' }));
+        } catch (_) {}
+        sfx.correct();
+        enterTrainingMode({ isPreview: false });
+      });
+
+      // 離開訓練模式
+      document.getElementById('btn-exit-app').addEventListener('click', async () => {
+        if (state.role === 'admin' && state.isPreview) {
+          enterAdminMode();
+          return;
+        }
+        const ok = await showConfirm('確定要離開訓練並返回輸入代號頁面？（目前錄音將會清除）', '離開訓練');
+        if (ok) logoutToGate();
+      });
+
+      // 管理員密碼 Modal
+      const adminLoginModal = document.getElementById('admin-login-modal');
+      const inputAdminPw = document.getElementById('input-admin-password');
+      const adminLoginError = document.getElementById('admin-login-error');
+
+      function openAdminLoginModal() {
+        inputAdminPw.value = '';
+        inputAdminPw.type = 'password';
+        adminLoginError.classList.add('is-hidden');
+        adminLoginModal.classList.add('is-open');
+        setTimeout(() => inputAdminPw.focus(), 60);
+      }
+
+      function closeAdminLoginModal() {
+        adminLoginModal.classList.remove('is-open');
+        inputAdminPw.value = '';
+      }
+
+      document.getElementById('btn-open-admin-login').addEventListener('click', openAdminLoginModal);
+      document.getElementById('admin-login-close').addEventListener('click', closeAdminLoginModal);
+      document.getElementById('btn-admin-login-cancel').addEventListener('click', closeAdminLoginModal);
+      adminLoginModal.addEventListener('click', (e) => {
+        if (e.target === adminLoginModal) closeAdminLoginModal();
+      });
+
+      document.getElementById('btn-toggle-pw-eye').addEventListener('click', () => {
+        inputAdminPw.type = inputAdminPw.type === 'password' ? 'text' : 'password';
+      });
+
+      document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const pw = inputAdminPw.value;
+        if (!pw) {
+          adminLoginError.textContent = '請輸入管理員密碼';
+          adminLoginError.classList.remove('is-hidden');
+          return;
+        }
+        if (sha256(pw) !== state.config.adminPasswordHash) {
+          adminLoginError.textContent = '密碼不正確，請再試一次';
+          adminLoginError.classList.remove('is-hidden');
+          sfx.wrong();
+          return;
+        }
+        state.role = 'admin';
+        state.currentUser = null;
+        try {
+          sessionStorage.setItem(SS_SESSION_KEY, JSON.stringify({ role: 'admin' }));
+        } catch (_) {}
+        closeAdminLoginModal();
+        enterAdminMode();
+      });
+
+      // ============================================================
+      // 九、訓練模式 UI 渲染
       // ============================================================
       function createCardElement(cardId, isLocked) {
         const card = document.createElement('div');
@@ -1666,7 +2765,6 @@
         if (state.selectedCardId === cardId) card.classList.add('is-selected');
         card.innerHTML = getArtworkHTML(cardId);
 
-        // 右下角低調放大鏡圖示（不遮擋主體）
         const zoomBtn = document.createElement('button');
         zoomBtn.type = 'button';
         zoomBtn.className = 'zoom-btn';
@@ -1684,9 +2782,7 @@
           openLightbox(cardId);
         });
 
-        if (!isLocked) {
-          attachPointerDrag(card, cardId);
-        }
+        if (!isLocked) attachPointerDrag(card, cardId);
         return card;
       }
 
@@ -1764,7 +2860,6 @@
           }
           col.appendChild(boxWrap);
 
-          // 魔法咪高峰錄音列
           const recBar = document.createElement('div');
           recBar.className = 'rec-bar';
 
@@ -1801,7 +2896,6 @@
 
           col.appendChild(recBar);
 
-          // 家長引導提問句（僅於「家長指引」開啟時顯示）
           const guide = document.createElement('p');
           guide.className = `parent-guide-card ${state.showGuide ? '' : 'is-hidden'}`;
           guide.innerHTML = STEPS[i].prompt;
@@ -1834,7 +2928,7 @@
       }
 
       // ============================================================
-      // 七、雙模式拖曳（Pointer Events）與點擊放置（Tap-to-Place）
+      // 十、雙模式拖曳（Pointer Events）與點擊放置（Tap-to-Place）
       // ============================================================
       function clearCheck() {
         if (state.checkStatus.some(s => s !== null)) state.checkStatus = [null, null, null, null];
@@ -2016,7 +3110,7 @@
       });
 
       // ============================================================
-      // 八、核對答案、重洗牌、鎖定第一步
+      // 十一、核對答案、重洗牌、鎖定第一步
       // ============================================================
       document.getElementById('btn-check').addEventListener('click', () => {
         unlockAudio();
@@ -2033,26 +3127,28 @@
           return 'wrong';
         });
         renderSlots();
+
+        const actorCode = state.role === 'user' ? state.currentUser?.code : 'ADMIN(預覽)';
         if (ok === 4) {
           sfx.fanfare();
           launchConfetti();
+          addLog(actorCode, '核對答案：4/4 全對');
           showToast('好叻呀！4 個步驟全部排啱晒！試下按「錄音」講故事啦！', 'success');
         } else if (wrong) {
           sfx.wrong();
+          addLog(actorCode, `核對答案：${ok}/4`);
           showToast('橙色格仔嘅次序有啲唔同，用放大鏡睇真啲細節再試吓！', 'warn');
         } else {
           sfx.correct();
+          addLog(actorCode, `核對答案：${ok}/4`);
           showToast(`排啱咗 ${ok} 張，繼續放埋其他圖卡啦！`, 'info');
         }
       });
 
       function resetShuffle() {
-        if (state.isPlayingStory) stopStoryPlayback();
-        if (state.recordingSlot !== null) stopRecording();
-        stopActiveAudio();
+        stopAllMediaAndAudio();
         state.selectedCardId = null;
         state.checkStatus = [null, null, null, null];
-        state.playingSlot = null;
         if (state.lockFirst) {
           state.slots = [1, null, null, null];
           state.tray = shuffleOrder(false);
@@ -2072,7 +3168,6 @@
       document.getElementById('toggle-lock-first').addEventListener('change', (e) => {
         state.lockFirst = e.target.checked;
         if (state.lockFirst) {
-          // 確保步驟 1 放於第 1 格
           const prevSlot0 = state.slots[0];
           const loc1 = findLoc(1);
           if (loc1 && !(loc1.area === 'slot' && loc1.index === 0)) {
@@ -2089,7 +3184,7 @@
       });
 
       // ============================================================
-      // 九、純淨大圖檢視 & 2.2x 互動放大鏡 Lightbox
+      // 十二、純淨大圖檢視 & 2.2x 互動放大鏡 Lightbox
       // ============================================================
       const lightboxModal = document.getElementById('lightbox-modal');
       const lightboxStage = document.getElementById('lightbox-stage');
@@ -2143,7 +3238,7 @@
         if (res && res.type === 'img') {
           bgUrl = `url("${res.src}")`;
         } else {
-          const svgStr = FALLBACK_SVGS[state.lightboxCardId - 1];
+          const svgStr = buildFallbackSvg(state.lightboxCardId);
           bgUrl = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgStr)}")`;
         }
 
@@ -2172,7 +3267,7 @@
       });
 
       // ============================================================
-      // 十、魔法咪高峰一按式錄音 & 故事聚光燈連播
+      // 十三、魔法咪高峰一按式錄音 & 故事聚光燈連播
       // ============================================================
       function pickMimeType() {
         if (typeof MediaRecorder === 'undefined') return '';
@@ -2343,7 +3438,6 @@
           state.playingSlot = i;
           renderSlots();
 
-          // 若連接詞提示列開啟，同步亮燈對應連接詞
           if (state.showConnectives) {
             const pill = document.querySelector(`.connective-pill[data-step="${i}"]`);
             if (pill) {
@@ -2376,9 +3470,7 @@
         else startStoryPlayback();
       });
 
-      // ============================================================
-      // 十一、連接詞開關 & 家長指引開關
-      // ============================================================
+      // 連接詞與家長指引開關
       document.getElementById('toggle-connectives').addEventListener('change', (e) => {
         state.showConnectives = e.target.checked;
         document.getElementById('connective-strip').classList.toggle('is-hidden', !state.showConnectives);
@@ -2398,69 +3490,81 @@
       });
 
       // ============================================================
-      // 十二、成人工具：換圖／批量匯入／一鍵匯出內嵌圖片版 index.html
+      // 十四、管理員專用後台邏輯（所有變更均檢查 state.role === 'admin'）
       // ============================================================
-      const managerModal = document.getElementById('manager-modal');
-      const managerGrid = document.getElementById('manager-grid');
+      document.getElementById('btn-admin-preview').addEventListener('click', () => {
+        if (state.role !== 'admin') return;
+        enterTrainingMode({ isPreview: true });
+      });
 
+      document.getElementById('btn-admin-logout').addEventListener('click', () => {
+        logoutToGate();
+        showToast('已登出管理員後台。', 'info');
+      });
+
+      // 分頁切換
+      document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.role !== 'admin') return;
+          const tab = btn.dataset.tab;
+          document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.toggle('is-active', b === btn));
+          document.getElementById('tab-images').classList.toggle('is-hidden', tab !== 'images');
+          document.getElementById('tab-codes').classList.toggle('is-hidden', tab !== 'codes');
+          document.getElementById('tab-security').classList.toggle('is-hidden', tab !== 'security');
+          if (tab === 'logs' || tab === 'security') renderLogsList();
+        });
+      });
+
+      // --- 分頁 1：插畫管理與匯出 ---
       function renderManagerGrid() {
-        managerGrid.innerHTML = '';
+        const grid = document.getElementById('manager-grid');
+        grid.innerHTML = '';
         STEPS.forEach((step, idx) => {
           const res = state.resolved[idx];
           const isSvg = !res || res.source === 'svg';
           const item = document.createElement('div');
           item.className = 'upload-item';
           item.innerHTML = `
-            <div style="font-size:14px; font-weight:900;">步驟 ${step.id}：${step.label}（${step.conjunction}）</div>
+            <div style="font-size:15px; font-weight:900;">步驟 ${step.id}：${step.label}（${step.conjunction}）</div>
             <div class="upload-thumb">${getArtworkHTML(step.id)}</div>
             <span class="src-tag ${isSvg ? 'is-svg' : ''}">${getSourceLabel(res?.source)}</span>
-            <div style="display:flex; gap:6px;">
-              <label class="upload-btn-sm">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+              <label class="admin-btn sky">
                 更換此圖
-                <input type="file" accept="image/*" style="display:none;" data-single-step="${step.id}" />
+                <input type="file" accept="image/*" style="display:none;" />
               </label>
-              <button type="button" class="upload-btn-sm" style="background:#FFF5E9; border-color:var(--warn-amber);" data-reset-step="${step.id}">重設</button>
+              <button type="button" class="admin-btn warn">重設</button>
             </div>
           `;
           item.querySelector('input').addEventListener('change', async (e) => {
+            if (state.role !== 'admin') return;
             const file = e.target.files?.[0];
             if (!file) return;
             try {
               const dataUrl = await compressImageFile(file);
               await idbSetImage(step.id, dataUrl);
               state.resolved[idx] = { type: 'img', src: dataUrl, source: 'uploaded' };
-              updateImageStatusChip();
+              updateAdminImageStatusChip();
               renderManagerGrid();
-              renderAll();
               showToast(`已更新步驟 ${step.id} 插畫！`, 'success');
             } catch (_) {
               showToast('讀取圖片失敗，請選擇有效的圖片檔案。', 'error');
             }
           });
-          item.querySelector('[data-reset-step]').addEventListener('click', async () => {
+          item.querySelector('button').addEventListener('click', async () => {
+            if (state.role !== 'admin') return;
             await idbDeleteImage(step.id);
             state.resolved[idx] = await resolveSingleStepImage(idx);
-            updateImageStatusChip();
+            updateAdminImageStatusChip();
             renderManagerGrid();
-            renderAll();
             showToast(`已重設步驟 ${step.id} 為預設來源。`, 'info');
           });
-          managerGrid.appendChild(item);
+          grid.appendChild(item);
         });
       }
 
-      document.getElementById('btn-open-manager').addEventListener('click', () => {
-        renderManagerGrid();
-        managerModal.classList.add('is-open');
-      });
-      document.getElementById('manager-close').addEventListener('click', () => managerModal.classList.remove('is-open'));
-      document.getElementById('btn-manager-done').addEventListener('click', () => managerModal.classList.remove('is-open'));
-      managerModal.addEventListener('click', (e) => {
-        if (e.target === managerModal) managerModal.classList.remove('is-open');
-      });
-
-      // 批量匯入並按檔名自動對應步驟 1–4
       document.getElementById('input-batch-upload').addEventListener('change', async (e) => {
+        if (state.role !== 'admin') return;
         const files = Array.from(e.target.files || []);
         if (files.length === 0) return;
         const mapped = [null, null, null, null];
@@ -2492,21 +3596,21 @@
           }
         }
         e.target.value = '';
-        updateImageStatusChip();
+        updateAdminImageStatusChip();
         renderManagerGrid();
-        renderAll();
         showToast(`已成功匯入並對應 ${count} 張原圖！`, 'success');
       });
 
       document.getElementById('btn-reset-all-imgs').addEventListener('click', async () => {
+        if (state.role !== 'admin') return;
+        const ok = await showConfirm('確定要清除所有已上傳的插畫，並全部還原為預設來源嗎？', '還原插畫');
+        if (!ok) return;
         await idbClearAllImages();
         await resolveAllImages();
         renderManagerGrid();
-        renderAll();
         showToast('已全部還原為預設圖片來源。', 'info');
       });
 
-      // 將已載入的 <img> 轉成 Base64 Data URL（處理 canvas taint）
       function tryCanvasDataUrl(src) {
         return new Promise((resolve, reject) => {
           const img = new Image();
@@ -2527,16 +3631,84 @@
               ctx.fillRect(0, 0, width, height);
               ctx.drawImage(img, 0, 0, width, height);
               resolve(c.toDataURL('image/jpeg', 0.86));
-            } catch (err) {
-              reject(err);
-            }
+            } catch (err) { reject(err); }
           };
           img.onerror = () => reject(new Error('load fail'));
           img.src = src;
         });
       }
 
-      document.getElementById('btn-export-html').addEventListener('click', async () => {
+      function buildAndDownloadHtml(embedImagesData) {
+        const clone = document.documentElement.cloneNode(true);
+
+        // 重設所有視圖與狀態
+        const cGate = clone.querySelector('#gate-view');
+        const cApp = clone.querySelector('#app-view');
+        const cAdmin = clone.querySelector('#admin-view');
+        const cSubbar = clone.querySelector('#adult-subbar');
+        const cConn = clone.querySelector('#connective-strip');
+        const cGateErr = clone.querySelector('#gate-error');
+        const cAdminErr = clone.querySelector('#admin-login-error');
+
+        if (cGate) cGate.classList.remove('is-hidden');
+        [cApp, cAdmin, cSubbar, cConn, cGateErr, cAdminErr].forEach(el => {
+          if (el) el.classList.add('is-hidden');
+        });
+
+        // 重設 checkbox
+        ['#toggle-connectives', '#toggle-guide', '#toggle-lock-first'].forEach(sel => {
+          const cb = clone.querySelector(sel);
+          if (cb) {
+            cb.checked = false;
+            cb.removeAttribute('checked');
+          }
+        });
+
+        // 清空動態容器
+        ['#slots-grid', '#card-tray', '#toast-container', '#manager-grid', '#codes-list', '#logs-list', '#lightbox-content'].forEach(sel => {
+          const el = clone.querySelector(sel);
+          if (el) el.innerHTML = '';
+        });
+
+        // 清空所有文字與密碼輸入框
+        clone.querySelectorAll('input[type="text"], input[type="password"], input[type="search"]').forEach(inp => {
+          inp.value = '';
+          inp.removeAttribute('value');
+        });
+
+        // 關閉所有 Modal 並移除紙屑
+        clone.querySelectorAll('.modal-backdrop.is-open').forEach(m => m.classList.remove('is-open'));
+        clone.querySelectorAll('.confetti-piece').forEach(p => p.remove());
+
+        const exportConfig = {
+          adminPasswordHash: state.config.adminPasswordHash,
+          codes: state.config.codes,
+          logs: [],
+        };
+
+        let htmlStr = '<!DOCTYPE html>\n' + clone.outerHTML;
+        htmlStr = htmlStr.replace(
+          /const\s+EMBEDDED_IMAGES\s*=\s*\[[\s\S]*?\];/,
+          () => `const EMBEDDED_IMAGES = ${JSON.stringify(embedImagesData)};`
+        );
+        htmlStr = htmlStr.replace(
+          /const\s+EMBEDDED_CONFIG\s*=\s*(?:null|\{[\s\S]*?\});/,
+          () => `const EMBEDDED_CONFIG = ${JSON.stringify(exportConfig)};`
+        );
+
+        const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      document.getElementById('btn-export-full').addEventListener('click', async () => {
+        if (state.role !== 'admin') return;
         const exportData = [null, null, null, null];
         let taintBlocked = false;
 
@@ -2554,50 +3726,302 @@
         }
 
         if (taintBlocked || exportData.some(x => x === null)) {
-          showToast('請先按上方「一次揀選 4 張原圖」載入本機 JPEG（因瀏覽器安全限制未能直接讀取相對路徑檔案），再按匯出！', 'warn');
+          showToast('請先按上方「一次揀選 4 張原圖」載入本機 JPEG（或使用「僅匯出設定版」），再按匯出！', 'warn');
           return;
         }
 
-        // 取得乾淨的原始 HTML 並替換 EMBEDDED_IMAGES
-        const clone = document.documentElement.cloneNode(true);
-        const rawSlots = clone.querySelector('#slots-grid');
-        const rawTray = clone.querySelector('#card-tray');
-        const rawToast = clone.querySelector('#toast-container');
-        const rawMgrGrid = clone.querySelector('#manager-grid');
-        if (rawSlots) rawSlots.innerHTML = '';
-        if (rawTray) rawTray.innerHTML = '';
-        if (rawToast) rawToast.innerHTML = '';
-        if (rawMgrGrid) rawMgrGrid.innerHTML = '';
-        clone.querySelectorAll('.modal-backdrop.is-open').forEach(m => m.classList.remove('is-open'));
-        clone.querySelectorAll('.confetti-piece').forEach(p => p.remove());
+        buildAndDownloadHtml(exportData);
+        showToast('已成功匯出內嵌圖片與設定版 index.html！', 'success');
+      });
 
-        let htmlStr = '<!DOCTYPE html>\n' + clone.outerHTML;
-        const regex = /const\s+EMBEDDED_IMAGES\s*=\s*\[[\s\S]*?\];/;
-        const replacement = `const EMBEDDED_IMAGES = ${JSON.stringify(exportData)};`;
-        if (regex.test(htmlStr)) {
-          htmlStr = htmlStr.replace(regex, replacement);
+      document.getElementById('btn-export-config').addEventListener('click', () => {
+        if (state.role !== 'admin') return;
+        const preserveImages = Array.isArray(EMBEDDED_IMAGES) ? EMBEDDED_IMAGES : [null, null, null, null];
+        buildAndDownloadHtml(preserveImages);
+        showToast('已成功匯出設定版 index.html（含最新代號與密碼）！', 'success');
+      });
+
+      // --- 分頁 2：使用者代號管理 ---
+      function renderCodesList() {
+        const codes = state.config.codes || [];
+        const total = codes.length;
+        const enabled = codes.filter(c => c.enabled).length;
+        document.getElementById('stat-total').textContent = String(total);
+        document.getElementById('stat-enabled').textContent = String(enabled);
+        document.getElementById('stat-disabled').textContent = String(total - enabled);
+
+        const q = state.codeSearch.trim().toLowerCase();
+        const filtered = codes.filter(c => {
+          if (state.codeFilter === 'enabled' && !c.enabled) return false;
+          if (state.codeFilter === 'disabled' && c.enabled) return false;
+          if (q && !c.code.toLowerCase().includes(q) && !(c.label || '').toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const listEl = document.getElementById('codes-list');
+        listEl.innerHTML = '';
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div style="text-align:center; padding:24px; color:var(--ink-soft); font-weight:800;">搵唔到符合條件嘅代號。</div>`;
+          return;
         }
 
-        const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'index.html';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-        showToast('已成功匯出內嵌 4 張原圖的單檔版 index.html！', 'success');
+        filtered.forEach(item => {
+          const card = document.createElement('div');
+          card.className = `code-card ${item.enabled ? '' : 'is-disabled'}`;
+          const isEditing = state.editingCode === item.code;
+          const isPendingDel = state.pendingDeleteCode === item.code;
+
+          card.innerHTML = `
+            <div class="code-main">
+              <div class="code-head">
+                <span class="code-str">${escapeHtml(item.code)}</span>
+                <button type="button" class="copy-mini-btn" data-copy="${escapeHtml(item.code)}">複製</button>
+                <span class="state-pill ${item.enabled ? '' : 'off'}">${item.enabled ? '啟用中' : '已停用'}</span>
+              </div>
+              ${isEditing ? `
+                <div class="inline-edit-row">
+                  <input type="text" class="text-input" style="min-height:40px; max-width:240px;" value="${escapeHtml(item.label || '')}" data-edit-input />
+                  <button type="button" class="admin-btn mint" style="min-height:40px; font-size:13px;" data-edit-save>儲存</button>
+                  <button type="button" class="admin-btn" style="min-height:40px; font-size:13px;" data-edit-cancel>取消</button>
+                </div>
+              ` : `
+                <div style="font-size:14px; font-weight:700; color:var(--ink-brown);">${item.label ? escapeHtml(item.label) : '<span style="color:var(--ink-soft); font-weight:600;">（無備註）</span>'}</div>
+              `}
+              <div class="code-meta">
+                <span>建立：${formatDateTime(item.createdAt)}</span>
+                <span>登入：${item.loginCount || 0} 次</span>
+                <span>最後登入：${formatDateTime(item.lastLoginAt)}</span>
+              </div>
+            </div>
+            <div class="code-actions">
+              <button type="button" class="admin-btn ${item.enabled ? 'warn' : 'mint'}" data-toggle>${item.enabled ? '停用' : '啟用'}</button>
+              <button type="button" class="admin-btn sky" data-edit>編輯備註</button>
+              <button type="button" class="admin-btn ${isPendingDel ? 'danger-solid' : 'danger'}" data-del>${isPendingDel ? '確定刪除？' : '刪除'}</button>
+            </div>
+          `;
+
+          card.querySelector('[data-copy]').addEventListener('click', () => copyText(item.code));
+
+          card.querySelector('[data-toggle]').addEventListener('click', () => {
+            if (state.role !== 'admin') return;
+            item.enabled = !item.enabled;
+            saveConfig();
+            renderCodesList();
+            showToast(`代號 ${item.code} 已${item.enabled ? '啟用' : '停用'}。`, 'info');
+          });
+
+          card.querySelector('[data-edit]').addEventListener('click', () => {
+            if (state.role !== 'admin') return;
+            state.editingCode = item.code;
+            renderCodesList();
+          });
+
+          if (isEditing) {
+            const editInp = card.querySelector('[data-edit-input]');
+            card.querySelector('[data-edit-save]').addEventListener('click', () => {
+              if (state.role !== 'admin') return;
+              item.label = editInp.value.trim();
+              state.editingCode = null;
+              saveConfig();
+              renderCodesList();
+              showToast('已更新備註。', 'success');
+            });
+            card.querySelector('[data-edit-cancel]').addEventListener('click', () => {
+              state.editingCode = null;
+              renderCodesList();
+            });
+          }
+
+          card.querySelector('[data-del]').addEventListener('click', () => {
+            if (state.role !== 'admin') return;
+            if (state.pendingDeleteCode === item.code) {
+              clearTimeout(deleteResetTimer);
+              state.pendingDeleteCode = null;
+              state.config.codes = state.config.codes.filter(c => c.code !== item.code);
+              saveConfig();
+              renderCodesList();
+              showToast(`已刪除代號 ${item.code}。`, 'info');
+            } else {
+              state.pendingDeleteCode = item.code;
+              renderCodesList();
+              clearTimeout(deleteResetTimer);
+              deleteResetTimer = setTimeout(() => {
+                state.pendingDeleteCode = null;
+                renderCodesList();
+              }, 3000);
+            }
+          });
+
+          listEl.appendChild(card);
+        });
+      }
+
+      document.getElementById('btn-random-code').addEventListener('click', () => {
+        if (state.role !== 'admin') return;
+        const existing = new Set(state.config.codes.map(c => c.code.toUpperCase()));
+        let code = '';
+        for (let i = 0; i < 50; i++) {
+          code = 'ST' + String(1000 + Math.floor(Math.random() * 9000));
+          if (!existing.has(code)) break;
+        }
+        document.getElementById('input-new-code').value = code;
+      });
+
+      document.getElementById('form-add-code').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (state.role !== 'admin') return;
+        const codeInp = document.getElementById('input-new-code');
+        const labelInp = document.getElementById('input-new-label');
+        const code = codeInp.value.trim().toUpperCase();
+        const label = labelInp.value.trim();
+
+        if (!/^[A-Z0-9_-]{2,20}$/.test(code)) {
+          showToast('代號只可包含英文字母、數字、- 或 _，長度為 2–20 字元。', 'warn');
+          return;
+        }
+        if (state.config.codes.some(c => c.code.toUpperCase() === code)) {
+          showToast(`代號 ${code} 已經存在！`, 'warn');
+          return;
+        }
+        state.config.codes.unshift({
+          code,
+          label,
+          enabled: true,
+          createdAt: new Date().toISOString(),
+          loginCount: 0,
+          lastLoginAt: null,
+        });
+        saveConfig();
+        codeInp.value = '';
+        labelInp.value = '';
+        renderCodesList();
+        showToast(`已新增代號：${code}`, 'success');
+      });
+
+      document.getElementById('input-search-code').addEventListener('input', (e) => {
+        state.codeSearch = e.target.value;
+        renderCodesList();
+      });
+
+      document.querySelectorAll('.filter-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          state.codeFilter = pill.dataset.filter;
+          document.querySelectorAll('.filter-pill').forEach(p => p.classList.toggle('is-active', p === pill));
+          renderCodesList();
+        });
+      });
+
+      // --- 分頁 3：安全設定與紀錄 ---
+      document.getElementById('form-change-pw').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (state.role !== 'admin') return;
+        const cur = document.getElementById('input-cur-pw').value;
+        const next = document.getElementById('input-new-pw').value;
+        const conf = document.getElementById('input-confirm-pw').value;
+
+        if (sha256(cur) !== state.config.adminPasswordHash) {
+          showToast('目前密碼不正確。', 'error');
+          return;
+        }
+        if (next.length < 4) {
+          showToast('新密碼至少需要 4 個字元。', 'warn');
+          return;
+        }
+        if (next !== conf) {
+          showToast('兩次輸入的新密碼不一致。', 'warn');
+          return;
+        }
+        state.config.adminPasswordHash = sha256(next);
+        saveConfig();
+        document.getElementById('input-cur-pw').value = '';
+        document.getElementById('input-new-pw').value = '';
+        document.getElementById('input-confirm-pw').value = '';
+        showToast('管理員密碼已更新！建議匯出新版 index.html。', 'success');
+      });
+
+      document.getElementById('btn-reset-config').addEventListener('click', () => {
+        if (state.role !== 'admin') return;
+        const pw = document.getElementById('input-reset-pw').value;
+        if (sha256(pw) !== state.config.adminPasswordHash) {
+          showToast('密碼不正確，未能還原預設設定。', 'error');
+          return;
+        }
+        try { localStorage.removeItem(LS_CONFIG_KEY); } catch (_) {}
+        state.config = createDefaultConfig();
+        saveConfig();
+        document.getElementById('input-reset-pw').value = '';
+        renderCodesList();
+        renderLogsList();
+        showToast('已還原為預設代號（ST001）與預設密碼（admin123）。', 'success');
+      });
+
+      function renderLogsList() {
+        const listEl = document.getElementById('logs-list');
+        const logs = state.config.logs || [];
+        if (logs.length === 0) {
+          listEl.innerHTML = `<div style="text-align:center; padding:18px; color:var(--ink-soft); font-size:13.5px; font-weight:700;">暫無使用紀錄。</div>`;
+          return;
+        }
+        listEl.innerHTML = logs.map(l => `
+          <div class="log-row">
+            <div><span class="log-code">${escapeHtml(l.code)}</span> · ${escapeHtml(l.event)}</div>
+            <div class="log-time">${formatDateTime(l.time)}</div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('btn-clear-logs').addEventListener('click', async () => {
+        if (state.role !== 'admin') return;
+        const ok = await showConfirm('確定要清除所有使用紀錄嗎？', '清除紀錄');
+        if (!ok) return;
+        state.config.logs = [];
+        saveConfig();
+        renderLogsList();
+        showToast('已清除使用紀錄。', 'info');
+      });
+
+      // 鍵盤 Escape 關閉任何 Modal
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (lightboxModal.classList.contains('is-open')) closeLightbox();
+          if (adminLoginModal.classList.contains('is-open')) closeAdminLoginModal();
+          if (document.getElementById('confirm-modal').classList.contains('is-open')) closeConfirm(false);
+        }
       });
 
       // ============================================================
-      // 十三、啟動初始化
+      // 十五、啟動初始化
       // ============================================================
       window.addEventListener('pointerdown', unlockAudio, { once: true });
       window.addEventListener('DOMContentLoaded', async () => {
-        state.tray = shuffleOrder(true);
         await resolveAllImages();
-        renderAll();
+
+        // 嘗試恢復同一分頁的登入狀態
+        let restored = false;
+        try {
+          const raw = sessionStorage.getItem(SS_SESSION_KEY);
+          if (raw) {
+            const sess = JSON.parse(raw);
+            if (sess.role === 'admin') {
+              state.role = 'admin';
+              enterAdminMode();
+              restored = true;
+            } else if (sess.role === 'user' && sess.code) {
+              const entry = state.config.codes.find(c => c.code.toUpperCase() === sess.code.toUpperCase() && c.enabled);
+              if (entry) {
+                state.role = 'user';
+                state.currentUser = { code: entry.code, label: entry.label || '' };
+                enterTrainingMode({ isPreview: false });
+                restored = true;
+              }
+            }
+          }
+        } catch (_) {}
+
+        if (!restored) {
+          showView('gate');
+        }
       });
     })();
   </script>
